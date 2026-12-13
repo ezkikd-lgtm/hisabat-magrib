@@ -8,10 +8,11 @@
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
 .box{max-width:480px;margin:auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
 h1{font-size:22px;text-align:center}
-label{font-weight:bold}
-input{width:100%;padding:14px;font-size:18px;margin:8px 0 16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+h2{font-size:16px;color:#555;margin-top:24px}
+label{font-weight:bold;font-size:14px}
+input{width:100%;padding:13px;font-size:17px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;border:0;border-radius:10px}
-#r{margin-top:20px;font-size:17px;line-height:1.9}
+#r{margin-top:20px;font-size:16px;line-height:1.9}
 .net{font-size:26px;font-weight:bold;color:#0a7d42}
 </style>
 </head>
@@ -20,31 +21,48 @@ button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;bord
 <h1>Calculateur Salaire Net Maroc</h1>
 <label>Salaire brut mensuel (DH)</label>
 <input id="brut" type="number" placeholder="Ex : 8000">
+<h2>Options (facultatif)</h2>
+<label>Nombre d'enfants à charge</label>
+<input id="enfants" type="number" placeholder="Ex : 2">
+<label>Retraite complémentaire CIMR (%)</label>
+<input id="cimr" type="number" placeholder="Ex : 3">
+<label>Mutuelle (DH / mois)</label>
+<input id="mutuelle" type="number" placeholder="Ex : 150">
+<label>Autres retenues : prêt, avance... (DH)</label>
+<input id="autres" type="number" placeholder="Ex : 500">
 <button onclick="calc()">Calculer</button>
 <div id="r"></div>
 </div>
 <script>
 function ir(s){
-let a=s*12,t=0;
+let a=s*12,t=0,p=0;
 let b=[[40000,0],[50000,.10],[60000,.20],[80000,.30],[180000,.34],[1e12,.37]];
-let p=0;
 for(let x of b){if(a>p){t+=(Math.min(a,x[0])-p)*x[1];p=x[0];}}
 return t/12;
 }
 function calc(){
-let brut=+document.getElementById('brut').value||0;
+let v=id=>+document.getElementById(id).value||0;
+let brut=v('brut');
 let cnss=Math.min(brut,6000)*0.0448;
 let amo=brut*0.0226;
+let cimr=brut*v('cimr')/100;
+let mutuelle=v('mutuelle');
+let autres=v('autres');
+let enfants=Math.min(v('enfants'),6);
 let frais=Math.min(brut*0.25,2916.67);
-let imposable=brut-cnss-amo-frais;
-let impot=Math.max(ir(imposable),0);
-let net=brut-cnss-amo-impot;
+let imposable=brut-cnss-amo-cimr-frais;
+let impot=Math.max(ir(imposable)-enfants*30,0);
+let net=brut-cnss-amo-cimr-mutuelle-autres-impot;
 let f=n=>n.toFixed(2)+' DH';
-document.getElementById('r').innerHTML=
-'CNSS : '+f(cnss)+'<br>AMO : '+f(amo)+
-'<br>Impôt sur le revenu : '+f(impot)+
-'<br><span class="net">Salaire net : '+f(net)+'</span>'+
-'<br><small>Résultat approximatif, hors primes et déductions personnelles.</small>';
+let h='CNSS : '+f(cnss)+'<br>AMO : '+f(amo);
+if(cimr)h+='<br>CIMR : '+f(cimr);
+if(mutuelle)h+='<br>Mutuelle : '+f(mutuelle);
+if(autres)h+='<br>Autres retenues : '+f(autres);
+h+='<br>Impôt sur le revenu : '+f(impot);
+if(enfants)h+=' (après déduction enfants)';
+h+='<br><span class="net">Salaire net : '+f(net)+'</span>';
+h+='<br><small>Résultat approximatif.</small>';
+document.getElementById('r').innerHTML=h;
 }
 </script>
 </body>
