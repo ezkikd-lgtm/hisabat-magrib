@@ -11,6 +11,8 @@ h1{font-size:22px;text-align:center}
 h2{font-size:16px;color:#555;margin-top:24px}
 label{font-weight:bold;font-size:14px}
 input{width:100%;padding:13px;font-size:17px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.check{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.check input{width:22px;height:22px;margin:0}
 button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;border:0;border-radius:10px}
 .lang{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .lang button{flex:1;background:#e8ecef;color:#222;padding:10px 4px;font-size:14px;min-width:70px}
@@ -32,6 +34,10 @@ button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;bord
 <label id="t_brut"></label>
 <input id="brut" type="number">
 <h2 id="t_opt"></h2>
+<div class="check">
+<input id="marie" type="checkbox">
+<label id="t_marie" for="marie"></label>
+</div>
 <label id="t_enfants"></label>
 <input id="enfants" type="number">
 <label id="t_cimr"></label>
@@ -46,11 +52,11 @@ button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;bord
 <script>
 let L='ar';
 const T={
-ar:{dir:'rtl',title:'حاسبة الصالير الصافي في المغرب',brut:'الصالير الشهري قبل الاقتطاعات (درهم)',opt:'خانات اختيارية، خليها خاوية إلا ما عندكش',enfants:'عدد الوليدات',cimr:'التقاعد التكميلي CIMR (%)',mutuelle:'الموتويل (درهم في الشهر)',autres:'اقتطاعات أخرى: قرض، تسبيق... (درهم)',calc:'احسب',ex:'مثال: ',cnss:'اقتطاع CNSS',amo:'اقتطاع AMO ديال الصحة',rcimr:'التقاعد التكميلي CIMR',rmut:'الموتويل',raut:'اقتطاعات أخرى',impot:'الضريبة على الدخل',ded:' (من بعد تخفيض الوليدات)',net:'الصالير الصافي اللي غادي يوصلك',note:'هادي نتيجة تقريبية، تقدر تختلف شوية على حساب الشركة.',dh:' درهم'},
-fr:{dir:'ltr',title:'Calculateur Salaire Net Maroc',brut:'Salaire brut mensuel (DH)',opt:'Options, laissez vide si vous n\'en avez pas',enfants:'Nombre d\'enfants à charge',cimr:'Retraite complémentaire CIMR (%)',mutuelle:'Mutuelle (DH / mois)',autres:'Autres retenues : prêt, avance... (DH)',calc:'Calculer',ex:'Ex : ',cnss:'CNSS',amo:'AMO',rcimr:'CIMR',rmut:'Mutuelle',raut:'Autres retenues',impot:'Impôt sur le revenu',ded:' (après déduction enfants)',net:'Salaire net',note:'Résultat approximatif, peut varier selon l\'entreprise.',dh:' DH'},
-en:{dir:'ltr',title:'Morocco Net Salary Calculator',brut:'Monthly gross salary (MAD)',opt:'Optional fields, leave empty if none',enfants:'Number of children',cimr:'Supplementary pension CIMR (%)',mutuelle:'Health insurance top-up (MAD / month)',autres:'Other deductions: loan, advance... (MAD)',calc:'Calculate',ex:'e.g. ',cnss:'CNSS contribution',amo:'AMO health contribution',rcimr:'CIMR pension',rmut:'Mutuelle',raut:'Other deductions',impot:'Income tax',ded:' (after children deduction)',net:'Your net salary',note:'Approximate result, may vary by company.',dh:' MAD'},
-es:{dir:'ltr',title:'Calculadora de Salario Neto Marruecos',brut:'Salario bruto mensual (MAD)',opt:'Campos opcionales, déjelos vacíos si no tiene',enfants:'Número de hijos',cimr:'Pensión complementaria CIMR (%)',mutuelle:'Mutua (MAD / mes)',autres:'Otras deducciones: préstamo, anticipo... (MAD)',calc:'Calcular',ex:'Ej: ',cnss:'Cotización CNSS',amo:'Cotización AMO salud',rcimr:'Pensión CIMR',rmut:'Mutua',raut:'Otras deducciones',impot:'Impuesto sobre la renta',ded:' (tras deducción por hijos)',net:'Tu salario neto',note:'Resultado aproximado, puede variar según la empresa.',dh:' MAD'},
-zgh:{dir:'ltr',title:'ⴰⵎⵙⵉⴹⵏ ⵏ ⵓⵎⵓⵔ ⵉⵎⵓⵏⵏ ⴳ ⵍⵎⵖⵔⵉⴱ',brut:'ⴰⵎⵓⵔ ⴰⵎⵇⵇⵔⴰⵏ ⵏ ⵓⵢⵢⵓⵔ (ⴷⵔⵀⵎ)',opt:'ⵉⵙⵓⵔⴰⴼ ⵉⵎⵢⴰⵏⵏ, ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ ⵎⴰⵛⵛ ⵓⵔ ⵜⵏ ⵜⵍⵉⴷ',enfants:'ⵓⵟⵟⵓⵏ ⵏ ⵉⵔⴰⵡⵏ',cimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ ⵜⴰⵎⵏⵉⴹⵜ CIMR (%)',mutuelle:'ⵜⴰⵎⵓⵜⵡⵉⵍⵜ (ⴷⵔⵀⵎ / ⴰⵢⵢⵓⵔ)',autres:'ⵉⵙⵓⵔⴰⴼ ⵢⴰⴹⵏⵉⵏ: ⴰⵔⴹⴰⵍ, ⴰⵣⵔⵉ... (ⴷⵔⵀⵎ)',calc:'ⵙⵉⴹⵏ',ex:'ⴰⵎⴷⵢⴰ: ',cnss:'ⴰⵙⵓⵔⴼ CNSS',amo:'ⴰⵙⵓⵔⴼ AMO ⵏ ⵜⴷⵓⵙⵉ',rcimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ CIMR',rmut:'ⵜⴰⵎⵓⵜⵡⵉⵍⵜ',raut:'ⵉⵙⵓⵔⴰⴼ ⵢⴰⴹⵏⵉⵏ',impot:'ⵜⴰⴱⵣⴳⵉⵜ ⵅⴼ ⵓⵎⵓⵔ',ded:' (ⴷⴼⴼⵉⵔ ⵓⵙⵏⵇⵇⵙ ⵏ ⵉⵔⴰⵡⵏ)',net:'ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵏⵏⴽ',note:'ⵜⴰⴳⴳⵓⵔⴰ ⵜⴰⵎⵇⵔⴰⴱⵜ, ⵜⵣⵎⵔ ⴰⴷ ⵜⵎⵢⴰⵏ ⵙ ⵜⵎⵙⵙⵓⵔⵜ.',dh:' ⴷⵔⵀⵎ'}
+ar:{dir:'rtl',title:'حاسبة الصالير الصافي في المغرب',brut:'الصالير الشهري قبل الاقتطاعات (درهم)',opt:'خانات اختيارية، خليها خاوية إلا ما عندكش',marie:'متزوج والزوج ولا الزوجة ما خدامش',enfants:'عدد الوليدات',cimr:'التقاعد التكميلي CIMR (%)',mutuelle:'الموتويل (درهم في الشهر)',autres:'اقتطاعات أخرى: قرض، تسبيق... (درهم)',calc:'احسب',ex:'مثال: ',cnss:'اقتطاع CNSS',amo:'اقتطاع AMO ديال الصحة',rcimr:'التقاعد التكميلي CIMR',rmut:'الموتويل',raut:'اقتطاعات أخرى',impot:'الضريبة على الدخل',ded:' (من بعد تخفيض العائلة)',net:'الصالير الصافي اللي غادي يوصلك',note:'هادي نتيجة تقريبية، تقدر تختلف شوية على حساب الشركة.',dh:' درهم'},
+fr:{dir:'ltr',title:'Calculateur Salaire Net Maroc',brut:'Salaire brut mensuel (DH)',opt:'Options, laissez vide si vous n\'en avez pas',marie:'Marié(e) et conjoint sans revenu',enfants:'Nombre d\'enfants à charge',cimr:'Retraite complémentaire CIMR (%)',mutuelle:'Mutuelle (DH / mois)',autres:'Autres retenues : prêt, avance... (DH)',calc:'Calculer',ex:'Ex : ',cnss:'CNSS',amo:'AMO',rcimr:'CIMR',rmut:'Mutuelle',raut:'Autres retenues',impot:'Impôt sur le revenu',ded:' (après déduction familiale)',net:'Salaire net',note:'Résultat approximatif, peut varier selon l\'entreprise.',dh:' DH'},
+en:{dir:'ltr',title:'Morocco Net Salary Calculator',brut:'Monthly gross salary (MAD)',opt:'Optional fields, leave empty if none',marie:'Married, spouse not working',enfants:'Number of children',cimr:'Supplementary pension CIMR (%)',mutuelle:'Health insurance top-up (MAD / month)',autres:'Other deductions: loan, advance... (MAD)',calc:'Calculate',ex:'e.g. ',cnss:'CNSS contribution',amo:'AMO health contribution',rcimr:'CIMR pension',rmut:'Mutuelle',raut:'Other deductions',impot:'Income tax',ded:' (after family deduction)',net:'Your net salary',note:'Approximate result, may vary by company.',dh:' MAD'},
+es:{dir:'ltr',title:'Calculadora de Salario Neto Marruecos',brut:'Salario bruto mensual (MAD)',opt:'Campos opcionales, déjelos vacíos si no tiene',marie:'Casado/a y cónyuge sin ingresos',enfants:'Número de hijos',cimr:'Pensión complementaria CIMR (%)',mutuelle:'Mutua (MAD / mes)',autres:'Otras deducciones: préstamo, anticipo... (MAD)',calc:'Calcular',ex:'Ej: ',cnss:'Cotización CNSS',amo:'Cotización AMO salud',rcimr:'Pensión CIMR',rmut:'Mutua',raut:'Otras deducciones',impot:'Impuesto sobre la renta',ded:' (tras deducción familiar)',net:'Tu salario neto',note:'Resultado aproximado, puede variar según la empresa.',dh:' MAD'},
+zgh:{dir:'ltr',title:'ⴰⵎⵙⵉⴹⵏ ⵏ ⵓⵎⵓⵔ ⵉⵎⵓⵏⵏ ⴳ ⵍⵎⵖⵔⵉⴱ',brut:'ⴰⵎⵓⵔ ⴰⵎⵇⵇⵔⴰⵏ ⵏ ⵓⵢⵢⵓⵔ (ⴷⵔⵀⵎ)',opt:'ⵉⵙⵓⵔⴰⴼ ⵉⵎⵢⴰⵏⵏ, ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ ⵎⴰⵛⵛ ⵓⵔ ⵜⵏ ⵜⵍⵉⴷ',marie:'ⵜⵓⵛⴽⵉⴷ ⴷ ⵓⵎⵢⴰⵡⴰⵙ ⵓⵔ ⵉⵅⴷⴷⵎ',enfants:'ⵓⵟⵟⵓⵏ ⵏ ⵉⵔⴰⵡⵏ',cimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ ⵜⴰⵎⵏⵉⴹⵜ CIMR (%)',mutuelle:'ⵜⴰⵎⵓⵜⵡⵉⵍⵜ (ⴷⵔⵀⵎ / ⴰⵢⵢⵓⵔ)',autres:'ⵉⵙⵓⵔⴰⴼ ⵢⴰⴹⵏⵉⵏ: ⴰⵔⴹⴰⵍ, ⴰⵣⵔⵉ... (ⴷⵔⵀⵎ)',calc:'ⵙⵉⴹⵏ',ex:'ⴰⵎⴷⵢⴰ: ',cnss:'ⴰⵙⵓⵔⴼ CNSS',amo:'ⴰⵙⵓⵔⴼ AMO ⵏ ⵜⴷⵓⵙⵉ',rcimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ CIMR',rmut:'ⵜⴰⵎⵓⵜⵡⵉⵍⵜ',raut:'ⵉⵙⵓⵔⴰⴼ ⵢⴰⴹⵏⵉⵏ',impot:'ⵜⴰⴱⵣⴳⵉⵜ ⵅⴼ ⵓⵎⵓⵔ',ded:' (ⴷⴼⴼⵉⵔ ⵓⵙⵏⵇⵇⵙ ⵏ ⵜⵡⵊⴰ)',net:'ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵏⵏⴽ',note:'ⵜⴰⴳⴳⵓⵔⴰ ⵜⴰⵎⵇⵔⴰⴱⵜ, ⵜⵣⵎⵔ ⴰⴷ ⵜⵎⵢⴰⵏ ⵙ ⵜⵎⵙⵙⵓⵔⵜ.',dh:' ⴷⵔⵀⵎ'}
 };
 function setLang(l){
 L=l;let t=T[l];
@@ -61,6 +67,7 @@ document.querySelectorAll('.lang button').forEach(b=>b.className=b.dataset.l==l?
 t_title.textContent=t.title;
 t_brut.textContent=t.brut;
 t_opt.textContent=t.opt;
+t_marie.textContent=t.marie;
 t_enfants.textContent=t.enfants;
 t_cimr.textContent=t.cimr;
 t_mutuelle.textContent=t.mutuelle;
@@ -88,10 +95,10 @@ let amo=brut*0.0226;
 let cimr=brut*v('cimr')/100;
 let mutuelle=v('mutuelle');
 let autres=v('autres');
-let enfants=Math.min(v('enfants'),6);
+let famille=Math.min(v('enfants')+(document.getElementById('marie').checked?1:0),6);
 let frais=Math.min(brut*0.25,2916.67);
 let imposable=brut-cnss-amo-cimr-frais;
-let impot=Math.max(ir(imposable)-enfants*30,0);
+let impot=Math.max(ir(imposable)-famille*30,0);
 let net=brut-cnss-amo-cimr-mutuelle-autres-impot;
 let f=n=>n.toFixed(2)+t.dh;
 let h=t.cnss+' : '+f(cnss)+'<br>'+t.amo+' : '+f(amo);
@@ -99,7 +106,7 @@ if(cimr)h+='<br>'+t.rcimr+' : '+f(cimr);
 if(mutuelle)h+='<br>'+t.rmut+' : '+f(mutuelle);
 if(autres)h+='<br>'+t.raut+' : '+f(autres);
 h+='<br>'+t.impot+' : '+f(impot);
-if(enfants)h+=t.ded;
+if(famille)h+=t.ded;
 h+='<br><span class="net">'+t.net+' : '+f(net)+'</span>';
 h+='<br><small>'+t.note+'</small>';
 document.getElementById('r').innerHTML=h;
