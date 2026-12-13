@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salaire Net Maroc 2026</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
+.box{max-width:480px;margin:auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+h1{font-size:22px;text-align:center}
+label{font-weight:bold}
+input{width:100%;padding:14px;font-size:18px;margin:8px 0 16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;border:0;border-radius:10px}
+#r{margin-top:20px;font-size:17px;line-height:1.9}
+.net{font-size:26px;font-weight:bold;color:#0a7d42}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Calculateur Salaire Net Maroc</h1>
+<label>Salaire brut mensuel (DH)</label>
+<input id="brut" type="number" placeholder="Ex : 8000">
+<button onclick="calc()">Calculer</button>
+<div id="r"></div>
+</div>
+<script>
+function ir(s){
+let a=s*12,t=0;
+let b=[[40000,0],[50000,.10],[60000,.20],[80000,.30],[180000,.34],[1e12,.37]];
+let p=0;
+for(let x of b){if(a>p){t+=(Math.min(a,x[0])-p)*x[1];p=x[0];}}
+return t/12;
+}
+function calc(){
+let brut=+document.getElementById('brut').value||0;
+let cnss=Math.min(brut,6000)*0.0448;
+let amo=brut*0.0226;
+let frais=Math.min(brut*0.25,2916.67);
+let imposable=brut-cnss-amo-frais;
+let impot=Math.max(ir(imposable),0);
+let net=brut-cnss-amo-impot;
+let f=n=>n.toFixed(2)+' DH';
+document.getElementById('r').innerHTML=
+'CNSS : '+f(cnss)+'<br>AMO : '+f(amo)+
+'<br>Impôt sur le revenu : '+f(impot)+
+'<br><span class="net">Salaire net : '+f(net)+'</span>'+
+'<br><small>Résultat approximatif, hors primes et déductions personnelles.</small>';
+}
+</script>
+</body>
+</html>
