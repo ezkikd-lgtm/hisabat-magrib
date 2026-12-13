@@ -21,6 +21,7 @@ button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;bord
 .net{font-size:22px;font-weight:bold;color:#0a7d42}
 .reste{font-size:24px;font-weight:bold;color:#0b5fa5}
 .neg{color:#c0392b}
+#share{display:none;margin-top:16px;background:#25d366}
 </style>
 </head>
 <body>
@@ -65,6 +66,8 @@ button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;bord
 <input id="aide" type="number">
 <label id="t_ecole"></label>
 <input id="ecole" type="number">
+<label id="t_poche"></label>
+<input id="poche" type="number">
 <label id="t_credits"></label>
 <input id="credits" type="number">
 <label id="t_epargne"></label>
@@ -73,15 +76,17 @@ button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;bord
 <input id="autresdep" type="number">
 <button id="t_calc" onclick="calc()"></button>
 <div id="r"></div>
+<button id="share" onclick="shareWA()"></button>
 </div>
 <script>
-let L='ar';
+let L='ar',last=null;
+const IDS=['brut','enfants','cimr','mutuelle','autres','loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep'];
 const T={
-ar:{dir:'rtl',title:'حاسبة الصالير والربح الصافي في المغرب',brut:'الصالير الشهري قبل الاقتطاعات (درهم)',opt:'خانات اختيارية، خليها خاوية إلا ما عندكش',marie:'متزوج والزوج ولا الزوجة ما خدامش',enfants:'عدد الوليدات',cimr:'التقاعد التكميلي CIMR (%)',mutuelle:'اشتراك التأمين الصحي ديال الشركة (الموتويل)، إلا كيتقطع ليك من الصالير (درهم في الشهر)',autres:'اقتطاعات من الصالير: قرض، تسبيق... (درهم)',dep:'المصاريف والالتزامات الشهرية',loyer:'الكراء إلا كنتي كاري (درهم)',factures:'الماء والضو والانترنت والهاتف (درهم)',nourriture:'التقدية والماكلة (درهم)',transport:'التنقل والبنزين (درهم)',sante:'العلاج والأدوية اللي كتخلصها من جيبك (درهم)',sport:'النادي الرياضي والترفيه: لاصال، قهوة، اشتراكات... (درهم)',aide:'مساعدة الوالدين والعائلة (درهم)',ecole:'مدرسة الوليدات (درهم)',credits:'قروض والتزامات كتخلصها من بعد الصالير (درهم)',epargne:'التوفير: شحال بغيتي تخبي كل شهر (درهم)',autresdep:'مصاريف أخرى (درهم)',calc:'احسب',ex:'مثال: ',cnss:'اقتطاع CNSS',amo:'اقتطاع AMO ديال الصحة',rcimr:'التقاعد التكميلي CIMR',rmut:'اشتراك التأمين الصحي ديال الشركة',raut:'اقتطاعات من الصالير',impot:'الضريبة على الدخل',ded:' (من بعد تخفيض العائلة)',net:'الصالير الصافي اللي غادي يوصلك',totaldep:'مجموع المصاريف والالتزامات والتوفير',pct:'مصاريفك كتمثل من صاليرك',reste:'الربح الصافي اللي غادي يبقى ليك',warn:'رد البال: مصاريفك كتر من صاليرك',note:'هادي نتيجة تقريبية، تقدر تختلف شوية على حساب الشركة.',dh:' درهم'},
-fr:{dir:'ltr',title:'Salaire et reste net au Maroc',brut:'Salaire brut mensuel (DH)',opt:'Options, laissez vide si vous n\'en avez pas',marie:'Marié(e) et conjoint sans revenu',enfants:'Nombre d\'enfants à charge',cimr:'Retraite complémentaire CIMR (%)',mutuelle:'Cotisation assurance santé de l\'entreprise (mutuelle), si prélevée sur votre salaire (DH / mois)',autres:'Retenues sur salaire : prêt, avance... (DH)',dep:'Dépenses et engagements mensuels',loyer:'Loyer si vous louez (DH)',factures:'Eau, électricité, internet, téléphone (DH)',nourriture:'Courses et nourriture (DH)',transport:'Transport et carburant (DH)',sante:'Soins et médicaments payés de votre poche (DH)',sport:'Sport et loisirs : salle, café, abonnements... (DH)',aide:'Aide aux parents et à la famille (DH)',ecole:'École des enfants (DH)',credits:'Crédits et engagements payés après le salaire (DH)',epargne:'Épargne : combien voulez-vous mettre de côté (DH)',autresdep:'Autres dépenses (DH)',calc:'Calculer',ex:'Ex : ',cnss:'CNSS',amo:'AMO',rcimr:'CIMR',rmut:'Cotisation assurance santé entreprise',raut:'Retenues sur salaire',impot:'Impôt sur le revenu',ded:' (après déduction familiale)',net:'Salaire net',totaldep:'Total dépenses, engagements et épargne',pct:'Vos dépenses représentent de votre salaire',reste:'Reste net qu\'il vous restera',warn:'Attention : vos dépenses dépassent votre salaire',note:'Résultat approximatif, peut varier selon l\'entreprise.',dh:' DH'},
-en:{dir:'ltr',title:'Morocco Salary and Net Left Calculator',brut:'Monthly gross salary (MAD)',opt:'Optional fields, leave empty if none',marie:'Married, spouse not working',enfants:'Number of children',cimr:'Supplementary pension CIMR (%)',mutuelle:'Company health insurance contribution (mutuelle), if deducted from your salary (MAD / month)',autres:'Salary deductions: loan, advance... (MAD)',dep:'Monthly expenses and commitments',loyer:'Rent if you rent (MAD)',factures:'Water, electricity, internet, phone (MAD)',nourriture:'Groceries and food (MAD)',transport:'Transport and fuel (MAD)',sante:'Treatment and medicine you pay yourself (MAD)',sport:'Gym and leisure: sport, coffee, subscriptions... (MAD)',aide:'Help to parents and family (MAD)',ecole:'Children school (MAD)',credits:'Loans and commitments paid after salary (MAD)',epargne:'Savings: how much you want to put aside (MAD)',autresdep:'Other expenses (MAD)',calc:'Calculate',ex:'e.g. ',cnss:'CNSS contribution',amo:'AMO health contribution',rcimr:'CIMR pension',rmut:'Company health insurance contribution',raut:'Salary deductions',impot:'Income tax',ded:' (after family deduction)',net:'Your net salary',totaldep:'Total expenses, commitments and savings',pct:'Your expenses are of your salary',reste:'Net left for you',warn:'Warning: your expenses exceed your salary',note:'Approximate result, may vary by company.',dh:' MAD'},
-es:{dir:'ltr',title:'Salario y resto neto en Marruecos',brut:'Salario bruto mensual (MAD)',opt:'Campos opcionales, déjelos vacíos si no tiene',marie:'Casado/a y cónyuge sin ingresos',enfants:'Número de hijos',cimr:'Pensión complementaria CIMR (%)',mutuelle:'Cuota del seguro médico de la empresa (mutua), si te la descuentan del salario (MAD / mes)',autres:'Deducciones del salario: préstamo, anticipo... (MAD)',dep:'Gastos y compromisos mensuales',loyer:'Alquiler si alquilas (MAD)',factures:'Agua, luz, internet, teléfono (MAD)',nourriture:'Compra y comida (MAD)',transport:'Transporte y gasolina (MAD)',sante:'Tratamiento y medicinas que pagas tú (MAD)',sport:'Gimnasio y ocio: deporte, café, suscripciones... (MAD)',aide:'Ayuda a los padres y la familia (MAD)',ecole:'Escuela de los hijos (MAD)',credits:'Préstamos y compromisos tras el salario (MAD)',epargne:'Ahorro: cuánto quieres guardar (MAD)',autresdep:'Otros gastos (MAD)',calc:'Calcular',ex:'Ej: ',cnss:'Cotización CNSS',amo:'Cotización AMO salud',rcimr:'Pensión CIMR',rmut:'Cuota seguro médico empresa',raut:'Deducciones del salario',impot:'Impuesto sobre la renta',ded:' (tras deducción familiar)',net:'Tu salario neto',totaldep:'Total gastos, compromisos y ahorro',pct:'Tus gastos representan de tu salario',reste:'Resto neto que te quedará',warn:'Atención: tus gastos superan tu salario',note:'Resultado aproximado, puede variar según la empresa.',dh:' MAD'},
-zgh:{dir:'ltr',title:'ⴰⵎⵓⵔ ⴷ ⵓⵢⵍⵍⵉ ⵔⴰⴷ ⵉⵇⵇⵉⵎⵏ ⴳ ⵍⵎⵖⵔⵉⴱ',brut:'ⴰⵎⵓⵔ ⴰⵎⵇⵇⵔⴰⵏ ⵏ ⵓⵢⵢⵓⵔ (ⴷⵔⵀⵎ)',opt:'ⵉⵙⵓⵔⴰⴼ ⵉⵎⵢⴰⵏⵏ, ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ ⵎⴰⵛⵛ ⵓⵔ ⵜⵏ ⵜⵍⵉⴷ',marie:'ⵜⵓⵛⴽⵉⴷ ⴷ ⵓⵎⵢⴰⵡⴰⵙ ⵓⵔ ⵉⵅⴷⴷⵎ',enfants:'ⵓⵟⵟⵓⵏ ⵏ ⵉⵔⴰⵡⵏ',cimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ ⵜⴰⵎⵏⵉⴹⵜ CIMR (%)',mutuelle:'ⴰⵛⵜⵉⵔⴰⴽ ⵏ ⵓⵙⵓⵔⴰⵏⵙ ⵏ ⵜⴷⵓⵙⵉ ⵏ ⵜⵎⵙⵙⵓⵔⵜ, ⵎⴰⵛⵛ ⵉⵜⵜⵓⵙⵓⵔⴼ ⴰⴽ ⵙⴳ ⵓⵎⵓⵔ (ⴷⵔⵀⵎ / ⴰⵢⵢⵓⵔ)',autres:'ⵉⵙⵓⵔⴰⴼ ⵙⴳ ⵓⵎⵓⵔ: ⴰⵔⴹⴰⵍ, ⴰⵣⵔⵉ... (ⴷⵔⵀⵎ)',dep:'ⵉⵙⵔⴰⴼⵏ ⴷ ⵉⵍⵜⵉⵣⴰⵎⴰⵜ ⵏ ⵓⵢⵢⵓⵔ',loyer:'ⴰⴽⵔⴰⵢ ⵎⴰⵛⵛ ⵜⴽⵔⵉⴷ (ⴷⵔⵀⵎ)',factures:'ⴰⵎⴰⵏ, ⵜⴰⴼⴰⵡⵜ, ⴰⵏⵜⵉⵔⵏⵉⵜ, ⴰⵜⵉⵍⵉⴼⵓⵏ (ⴷⵔⵀⵎ)',nourriture:'ⵜⴰⵇⴷⵢⴰ ⴷ ⵓⵛⵛⵉ (ⴷⵔⵀⵎ)',transport:'ⴰⵎⵓⴷⴷⵓ ⴷ ⵓⴱⵏⵣⵉⵏ (ⴷⵔⵀⵎ)',sante:'ⴰⵙⵊⵊⵉ ⴷ ⵉⵙⴰⴼⴰⵔⵏ ⵍⵍⵉ ⵜⵜⵅⵍⵍⴰⵚⴷ ⵙⴳ ⵊⵉⴱⴽ (ⴷⵔⵀⵎ)',sport:'ⴰⵏⴰⴷⵉ ⴰⵔⵢⴰⴹⵉ ⴷ ⵓⵜⵔⴼⵉⵀ: ⵍⴰⵚⴰⵍ, ⵇⴰⵀⵡⴰ, ⵉⵛⵜⵉⵔⴰⴽⴰⵜ... (ⴷⵔⵀⵎ)',aide:'ⵜⴰⵡⵙⵙⴰ ⵏ ⵉⵎⴰⵔⴰⵡⵏ ⴷ ⵜⵡⵊⴰ (ⴷⵔⵀⵎ)',ecole:'ⵜⵉⵏⵎⵍ ⵏ ⵉⵔⴰⵡⵏ (ⴷⵔⵀⵎ)',credits:'ⵉⵔⴹⴰⵍⵏ ⴷ ⵉⵍⵜⵉⵣⴰⵎⴰⵜ ⴷⴼⴼⵉⵔ ⵓⵎⵓⵔ (ⴷⵔⵀⵎ)',epargne:'ⴰⵙⵏⵊⵎ: ⵎⵏⵛⴽ ⵜⵔⵉⴷ ⴰⴷ ⵜⵅⴱⴱⵉⴷ (ⴷⵔⵀⵎ)',autresdep:'ⵉⵙⵔⴰⴼⵏ ⵢⴰⴹⵏⵉⵏ (ⴷⵔⵀⵎ)',calc:'ⵙⵉⴹⵏ',ex:'ⴰⵎⴷⵢⴰ: ',cnss:'ⴰⵙⵓⵔⴼ CNSS',amo:'ⴰⵙⵓⵔⴼ AMO ⵏ ⵜⴷⵓⵙⵉ',rcimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ CIMR',rmut:'ⴰⵛⵜⵉⵔⴰⴽ ⵏ ⵓⵙⵓⵔⴰⵏⵙ ⵏ ⵜⴷⵓⵙⵉ',raut:'ⵉⵙⵓⵔⴰⴼ ⵙⴳ ⵓⵎⵓⵔ',impot:'ⵜⴰⴱⵣⴳⵉⵜ ⵅⴼ ⵓⵎⵓⵔ',ded:' (ⴷⴼⴼⵉⵔ ⵓⵙⵏⵇⵇⵙ ⵏ ⵜⵡⵊⴰ)',net:'ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵏⵏⴽ',totaldep:'ⴰⵎⵓⵏ ⵏ ⵉⵙⵔⴰⴼⵏ, ⵉⵍⵜⵉⵣⴰⵎⴰⵜ ⴷ ⵓⵙⵏⵊⵎ',pct:'ⵉⵙⵔⴰⴼⵏ ⵏⵏⴽ ⴳⴰⵏ ⵙⴳ ⵓⵎⵓⵔ ⵏⵏⴽ',reste:'ⴰⵢⵍⵍⵉ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎⵏ',warn:'ⵔⴷ ⴰⵍⴱⴰⵍ: ⵉⵙⵔⴰⴼⵏ ⵏⵏⴽ ⵓⴳⴳⴰⵔ ⵏ ⵓⵎⵓⵔ ⵏⵏⴽ',note:'ⵜⴰⴳⴳⵓⵔⴰ ⵜⴰⵎⵇⵔⴰⴱⵜ, ⵜⵣⵎⵔ ⴰⴷ ⵜⵎⵢⴰⵏ ⵙ ⵜⵎⵙⵙⵓⵔⵜ.',dh:' ⴷⵔⵀⵎ'}
+ar:{dir:'rtl',title:'حاسبة الصالير والربح الصافي في المغرب',brut:'الصالير الشهري قبل الاقتطاعات (درهم)',opt:'خانات اختيارية، خليها خاوية إلا ما عندكش',marie:'متزوج والزوج ولا الزوجة ما خدامش',enfants:'عدد الوليدات',cimr:'إلا كانت الشركة كتقطع ليك فلوس للتقاعد زيادة على CNSS، دخل النسبة (%)',mutuelle:'اشتراك التأمين الصحي ديال الشركة (الموتويل)، إلا كيتقطع ليك من الصالير (درهم في الشهر)',autres:'اقتطاعات من الصالير: قرض، تسبيق... (درهم)',dep:'المصاريف والالتزامات الشهرية',loyer:'الكراء إلا كنتي كاري (درهم)',factures:'الماء والضو والانترنت والهاتف (درهم)',nourriture:'التقدية والماكلة (درهم)',transport:'التنقل والبنزين (درهم)',sante:'العلاج والأدوية اللي كتخلصها من جيبك (درهم)',sport:'النادي الرياضي والترفيه: لاصال، قهوة، اشتراكات... (درهم)',aide:'مساعدة الوالدين والعائلة (درهم)',ecole:'مدرسة الوليدات (درهم)',poche:'مصروف الوليدات: شحال كتعطيهم في الشهر كامل (درهم)',credits:'قروض والتزامات كتخلصها من بعد الصالير (درهم)',epargne:'التوفير: شحال بغيتي تخبي كل شهر (درهم)',autresdep:'مصاريف أخرى (درهم)',calc:'احسب',share:'صيفط النتيجة في واتساب',ex:'مثال: ',cnss:'اقتطاع CNSS',amo:'اقتطاع AMO ديال الصحة',rcimr:'فلوس التقاعد الزيادة على CNSS',rmut:'اشتراك التأمين الصحي ديال الشركة',raut:'اقتطاعات من الصالير',impot:'الضريبة على الدخل',ded:' (من بعد تخفيض العائلة)',net:'الصالير الصافي اللي غادي يوصلك',totaldep:'مجموع المصاريف والالتزامات والتوفير',pct:'مصاريفك كتمثل من صاليرك',reste:'الربح الصافي اللي غادي يبقى ليك',warn:'رد البال: مصاريفك كتر من صاليرك',note:'هادي نتيجة تقريبية، تقدر تختلف شوية على حساب الشركة.',dh:' درهم',msg:'حسبت صاليري الصافي واللي غادي يبقى ليا من بعد المصاريف. جرب حتى نتا:'},
+fr:{dir:'ltr',title:'Salaire et reste net au Maroc',brut:'Salaire brut mensuel (DH)',opt:'Options, laissez vide si vous n\'en avez pas',marie:'Marié(e) et conjoint sans revenu',enfants:'Nombre d\'enfants à charge',cimr:'Si l\'entreprise prélève de l\'argent pour la retraite en plus de la CNSS, mettez le pourcentage (%)',mutuelle:'Cotisation assurance santé de l\'entreprise (mutuelle), si prélevée sur votre salaire (DH / mois)',autres:'Retenues sur salaire : prêt, avance... (DH)',dep:'Dépenses et engagements mensuels',loyer:'Loyer si vous louez (DH)',factures:'Eau, électricité, internet, téléphone (DH)',nourriture:'Courses et nourriture (DH)',transport:'Transport et carburant (DH)',sante:'Soins et médicaments payés de votre poche (DH)',sport:'Sport et loisirs : salle, café, abonnements... (DH)',aide:'Aide aux parents et à la famille (DH)',ecole:'École des enfants (DH)',poche:'Argent de poche des enfants, total du mois (DH)',credits:'Crédits et engagements payés après le salaire (DH)',epargne:'Épargne : combien voulez-vous mettre de côté (DH)',autresdep:'Autres dépenses (DH)',calc:'Calculer',share:'Envoyer le résultat sur WhatsApp',ex:'Ex : ',cnss:'CNSS',amo:'AMO',rcimr:'Argent retraite en plus de la CNSS',rmut:'Cotisation assurance santé entreprise',raut:'Retenues sur salaire',impot:'Impôt sur le revenu',ded:' (après déduction familiale)',net:'Salaire net',totaldep:'Total dépenses, engagements et épargne',pct:'Vos dépenses représentent de votre salaire',reste:'Reste net qu\'il vous restera',warn:'Attention : vos dépenses dépassent votre salaire',note:'Résultat approximatif, peut varier selon l\'entreprise.',dh:' DH',msg:'J\'ai calculé mon salaire net et ce qu\'il me restera après les dépenses. Essaie aussi :'},
+en:{dir:'ltr',title:'Morocco Salary and Net Left Calculator',brut:'Monthly gross salary (MAD)',opt:'Optional fields, leave empty if none',marie:'Married, spouse not working',enfants:'Number of children',cimr:'If your company takes pension money on top of CNSS, enter the percentage (%)',mutuelle:'Company health insurance contribution (mutuelle), if deducted from your salary (MAD / month)',autres:'Salary deductions: loan, advance... (MAD)',dep:'Monthly expenses and commitments',loyer:'Rent if you rent (MAD)',factures:'Water, electricity, internet, phone (MAD)',nourriture:'Groceries and food (MAD)',transport:'Transport and fuel (MAD)',sante:'Treatment and medicine you pay yourself (MAD)',sport:'Gym and leisure: sport, coffee, subscriptions... (MAD)',aide:'Help to parents and family (MAD)',ecole:'Children school (MAD)',poche:'Children pocket money, monthly total (MAD)',credits:'Loans and commitments paid after salary (MAD)',epargne:'Savings: how much you want to put aside (MAD)',autresdep:'Other expenses (MAD)',calc:'Calculate',share:'Send result on WhatsApp',ex:'e.g. ',cnss:'CNSS contribution',amo:'AMO health contribution',rcimr:'Pension money on top of CNSS',rmut:'Company health insurance contribution',raut:'Salary deductions',impot:'Income tax',ded:' (after family deduction)',net:'Your net salary',totaldep:'Total expenses, commitments and savings',pct:'Your expenses are of your salary',reste:'Net left for you',warn:'Warning: your expenses exceed your salary',note:'Approximate result, may vary by company.',dh:' MAD',msg:'I calculated my net salary and what is left after expenses. Try it too:'},
+es:{dir:'ltr',title:'Salario y resto neto en Marruecos',brut:'Salario bruto mensual (MAD)',opt:'Campos opcionales, déjelos vacíos si no tiene',marie:'Casado/a y cónyuge sin ingresos',enfants:'Número de hijos',cimr:'Si la empresa te descuenta dinero para la pensión además de CNSS, pon el porcentaje (%)',mutuelle:'Cuota del seguro médico de la empresa (mutua), si te la descuentan del salario (MAD / mes)',autres:'Deducciones del salario: préstamo, anticipo... (MAD)',dep:'Gastos y compromisos mensuales',loyer:'Alquiler si alquilas (MAD)',factures:'Agua, luz, internet, teléfono (MAD)',nourriture:'Compra y comida (MAD)',transport:'Transporte y gasolina (MAD)',sante:'Tratamiento y medicinas que pagas tú (MAD)',sport:'Gimnasio y ocio: deporte, café, suscripciones... (MAD)',aide:'Ayuda a los padres y la familia (MAD)',ecole:'Escuela de los hijos (MAD)',poche:'Dinero de bolsillo de los hijos, total del mes (MAD)',credits:'Préstamos y compromisos tras el salario (MAD)',epargne:'Ahorro: cuánto quieres guardar (MAD)',autresdep:'Otros gastos (MAD)',calc:'Calcular',share:'Enviar resultado por WhatsApp',ex:'Ej: ',cnss:'Cotización CNSS',amo:'Cotización AMO salud',rcimr:'Dinero pensión además de CNSS',rmut:'Cuota seguro médico empresa',raut:'Deducciones del salario',impot:'Impuesto sobre la renta',ded:' (tras deducción familiar)',net:'Tu salario neto',totaldep:'Total gastos, compromisos y ahorro',pct:'Tus gastos representan de tu salario',reste:'Resto neto que te quedará',warn:'Atención: tus gastos superan tu salario',note:'Resultado aproximado, puede variar según la empresa.',dh:' MAD',msg:'Calculé mi salario neto y lo que me queda tras los gastos. Pruébalo también:'},
+zgh:{dir:'ltr',title:'ⴰⵎⵓⵔ ⴷ ⵓⵢⵍⵍⵉ ⵔⴰⴷ ⵉⵇⵇⵉⵎⵏ ⴳ ⵍⵎⵖⵔⵉⴱ',brut:'ⴰⵎⵓⵔ ⴰⵎⵇⵇⵔⴰⵏ ⵏ ⵓⵢⵢⵓⵔ (ⴷⵔⵀⵎ)',opt:'ⵉⵙⵓⵔⴰⴼ ⵉⵎⵢⴰⵏⵏ, ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ ⵎⴰⵛⵛ ⵓⵔ ⵜⵏ ⵜⵍⵉⴷ',marie:'ⵜⵓⵛⴽⵉⴷ ⴷ ⵓⵎⵢⴰⵡⴰⵙ ⵓⵔ ⵉⵅⴷⴷⵎ',enfants:'ⵓⵟⵟⵓⵏ ⵏ ⵉⵔⴰⵡⵏ',cimr:'ⵎⴰⵛⵛ ⵜⵎⵙⵙⵓⵔⵜ ⵜⵜⵓⵙⵓⵔⴼ ⴰⴽ ⵉⴷⵔⵉⵎⵏ ⵏ ⵜⵏⴼⴰⵍⵉⵜ ⵏⵏⵉⴳ CNSS, ⴽⵛⵎ ⴰⵏⵙⴱⴰ (%)',mutuelle:'ⴰⵛⵜⵉⵔⴰⴽ ⵏ ⵓⵙⵓⵔⴰⵏⵙ ⵏ ⵜⴷⵓⵙⵉ ⵏ ⵜⵎⵙⵙⵓⵔⵜ, ⵎⴰⵛⵛ ⵉⵜⵜⵓⵙⵓⵔⴼ ⴰⴽ ⵙⴳ ⵓⵎⵓⵔ (ⴷⵔⵀⵎ / ⴰⵢⵢⵓⵔ)',autres:'ⵉⵙⵓⵔⴰⴼ ⵙⴳ ⵓⵎⵓⵔ: ⴰⵔⴹⴰⵍ, ⴰⵣⵔⵉ... (ⴷⵔⵀⵎ)',dep:'ⵉⵙⵔⴰⴼⵏ ⴷ ⵉⵍⵜⵉⵣⴰⵎⴰⵜ ⵏ ⵓⵢⵢⵓⵔ',loyer:'ⴰⴽⵔⴰⵢ ⵎⴰⵛⵛ ⵜⴽⵔⵉⴷ (ⴷⵔⵀⵎ)',factures:'ⴰⵎⴰⵏ, ⵜⴰⴼⴰⵡⵜ, ⴰⵏⵜⵉⵔⵏⵉⵜ, ⴰⵜⵉⵍⵉⴼⵓⵏ (ⴷⵔⵀⵎ)',nourriture:'ⵜⴰⵇⴷⵢⴰ ⴷ ⵓⵛⵛⵉ (ⴷⵔⵀⵎ)',transport:'ⴰⵎⵓⴷⴷⵓ ⴷ ⵓⴱⵏⵣⵉⵏ (ⴷⵔⵀⵎ)',sante:'ⴰⵙⵊⵊⵉ ⴷ ⵉⵙⴰⴼⴰⵔⵏ ⵍⵍⵉ ⵜⵜⵅⵍⵍⴰⵚⴷ ⵙⴳ ⵊⵉⴱⴽ (ⴷⵔⵀⵎ)',sport:'ⴰⵏⴰⴷⵉ ⴰⵔⵢⴰⴹⵉ ⴷ ⵓⵜⵔⴼⵉⵀ: ⵍⴰⵚⴰⵍ, ⵇⴰⵀⵡⴰ, ⵉⵛⵜⵉⵔⴰⴽⴰⵜ... (ⴷⵔⵀⵎ)',aide:'ⵜⴰⵡⵙⵙⴰ ⵏ ⵉⵎⴰⵔⴰⵡⵏ ⴷ ⵜⵡⵊⴰ (ⴷⵔⵀⵎ)',ecole:'ⵜⵉⵏⵎⵍ ⵏ ⵉⵔⴰⵡⵏ (ⴷⵔⵀⵎ)',poche:'ⵍⵎⵚⵔⵓⴼ ⵏ ⵉⵔⴰⵡⵏ: ⵎⵏⵛⴽ ⵜⵜⴰⴽⴽⴰⴷ ⴰⵙⵏ ⴳ ⵓⵢⵢⵓⵔ (ⴷⵔⵀⵎ)',credits:'ⵉⵔⴹⴰⵍⵏ ⴷ ⵉⵍⵜⵉⵣⴰⵎⴰⵜ ⴷⴼⴼⵉⵔ ⵓⵎⵓⵔ (ⴷⵔⵀⵎ)',epargne:'ⴰⵙⵏⵊⵎ: ⵎⵏⵛⴽ ⵜⵔⵉⴷ ⴰⴷ ⵜⵅⴱⴱⵉⴷ (ⴷⵔⵀⵎ)',autresdep:'ⵉⵙⵔⴰⴼⵏ ⵢⴰⴹⵏⵉⵏ (ⴷⵔⵀⵎ)',calc:'ⵙⵉⴹⵏ',share:'ⵙⵙⵉⴼⴹ ⵜⴰⴳⴳⵓⵔⴰ ⴳ ⵡⴰⵜⵙⴰⴱ',ex:'ⴰⵎⴷⵢⴰ: ',cnss:'ⴰⵙⵓⵔⴼ CNSS',amo:'ⴰⵙⵓⵔⴼ AMO ⵏ ⵜⴷⵓⵙⵉ',rcimr:'ⵉⴷⵔⵉⵎⵏ ⵏ ⵜⵏⴼⴰⵍⵉⵜ ⵏⵏⵉⴳ CNSS',rmut:'ⴰⵛⵜⵉⵔⴰⴽ ⵏ ⵓⵙⵓⵔⴰⵏⵙ ⵏ ⵜⴷⵓⵙⵉ',raut:'ⵉⵙⵓⵔⴰⴼ ⵙⴳ ⵓⵎⵓⵔ',impot:'ⵜⴰⴱⵣⴳⵉⵜ ⵅⴼ ⵓⵎⵓⵔ',ded:' (ⴷⴼⴼⵉⵔ ⵓⵙⵏⵇⵇⵙ ⵏ ⵜⵡⵊⴰ)',net:'ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵏⵏⴽ',totaldep:'ⴰⵎⵓⵏ ⵏ ⵉⵙⵔⴰⴼⵏ, ⵉⵍⵜⵉⵣⴰⵎⴰⵜ ⴷ ⵓⵙⵏⵊⵎ',pct:'ⵉⵙⵔⴰⴼⵏ ⵏⵏⴽ ⴳⴰⵏ ⵙⴳ ⵓⵎⵓⵔ ⵏⵏⴽ',reste:'ⴰⵢⵍⵍⵉ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎⵏ',warn:'ⵔⴷ ⴰⵍⴱⴰⵍ: ⵉⵙⵔⴰⴼⵏ ⵏⵏⴽ ⵓⴳⴳⴰⵔ ⵏ ⵓⵎⵓⵔ ⵏⵏⴽ',note:'ⵜⴰⴳⴳⵓⵔⴰ ⵜⴰⵎⵇⵔⴰⴱⵜ, ⵜⵣⵎⵔ ⴰⴷ ⵜⵎⵢⴰⵏ ⵙ ⵜⵎⵙⵙⵓⵔⵜ.',dh:' ⴷⵔⵀⵎ',msg:'ⵙⵉⴹⵏⵖ ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵉⵏⵓ ⴷ ⵓⵢⵍⵍⵉ ⵔⴰⴷ ⵉⵇⵇⵉⵎⵏ. ⴰⵔⵎ ⴽⵢⵢⵉ ⴰⵡⴷ:'}
 };
 function setLang(l){
 L=l;let t=T[l];
@@ -89,23 +94,10 @@ document.documentElement.lang=l;
 document.documentElement.dir=t.dir;
 document.title=t.title;
 document.querySelectorAll('.lang button').forEach(b=>b.className=b.dataset.l==l?'on':'');
-['title','brut','opt','marie','enfants','cimr','mutuelle','autres','dep','loyer','factures','nourriture','transport','sante','sport','aide','ecole','credits','epargne','autresdep','calc'].forEach(k=>document.getElementById('t_'+k).textContent=t[k]);
-brut.placeholder=t.ex+'8000';
-enfants.placeholder=t.ex+'2';
-cimr.placeholder=t.ex+'3';
-mutuelle.placeholder=t.ex+'150';
-autres.placeholder=t.ex+'500';
-loyer.placeholder=t.ex+'2000';
-factures.placeholder=t.ex+'400';
-nourriture.placeholder=t.ex+'1500';
-transport.placeholder=t.ex+'500';
-sante.placeholder=t.ex+'300';
-sport.placeholder=t.ex+'250';
-aide.placeholder=t.ex+'1000';
-ecole.placeholder=t.ex+'800';
-credits.placeholder=t.ex+'1000';
-epargne.placeholder=t.ex+'500';
-autresdep.placeholder=t.ex+'300';
+['title','brut','opt','marie','enfants','cimr','mutuelle','autres','dep','loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep','calc'].forEach(k=>document.getElementById('t_'+k).textContent=t[k]);
+document.getElementById('share').textContent=t.share;
+brut.placeholder=t.ex+'8000';enfants.placeholder=t.ex+'2';cimr.placeholder=t.ex+'3';mutuelle.placeholder=t.ex+'150';autres.placeholder=t.ex+'500';
+loyer.placeholder=t.ex+'2000';factures.placeholder=t.ex+'400';nourriture.placeholder=t.ex+'1500';transport.placeholder=t.ex+'500';sante.placeholder=t.ex+'300';sport.placeholder=t.ex+'250';aide.placeholder=t.ex+'1000';ecole.placeholder=t.ex+'800';poche.placeholder=t.ex+'300';credits.placeholder=t.ex+'1000';epargne.placeholder=t.ex+'500';autresdep.placeholder=t.ex+'300';
 if(document.getElementById('r').innerHTML)calc();
 }
 function ir(s){
@@ -113,6 +105,19 @@ let a=s*12,t=0,p=0;
 let b=[[40000,0],[50000,.10],[60000,.20],[80000,.30],[180000,.34],[1e12,.37]];
 for(let x of b){if(a>p){t+=(Math.min(a,x[0])-p)*x[1];p=x[0];}}
 return t/12;
+}
+function save(){
+let o={marie:document.getElementById('marie').checked};
+IDS.forEach(id=>o[id]=document.getElementById(id).value);
+localStorage.setItem('hisabat',JSON.stringify(o));
+}
+function load(){
+try{
+let o=JSON.parse(localStorage.getItem('hisabat'));
+if(!o)return;
+IDS.forEach(id=>{if(o[id])document.getElementById(id).value=o[id];});
+document.getElementById('marie').checked=!!o.marie;
+}catch(e){}
 }
 function calc(){
 let t=T[L];
@@ -128,8 +133,10 @@ let frais=Math.min(brut*0.25,2916.67);
 let imposable=brut-cnss-amo-cimr-frais;
 let impot=Math.max(ir(imposable)-famille*30,0);
 let net=brut-cnss-amo-cimr-mutuelle-autres-impot;
-let dep=v('loyer')+v('factures')+v('nourriture')+v('transport')+v('sante')+v('sport')+v('aide')+v('ecole')+v('credits')+v('epargne')+v('autresdep');
+let dep=v('loyer')+v('factures')+v('nourriture')+v('transport')+v('sante')+v('sport')+v('aide')+v('ecole')+v('poche')+v('credits')+v('epargne')+v('autresdep');
 let reste=net-dep;
+last={net:net,dep:dep,reste:reste};
+save();
 let f=n=>n.toFixed(2)+t.dh;
 let h=t.cnss+' : '+f(cnss)+'<br>'+t.amo+' : '+f(amo);
 if(cimr)h+='<br>'+t.rcimr+' : '+f(cimr);
@@ -146,7 +153,17 @@ if(reste<0)h+='<br><b class="neg">'+t.warn+'</b>';
 }
 h+='<br><small>'+t.note+'</small>';
 document.getElementById('r').innerHTML=h;
+document.getElementById('share').style.display='block';
 }
+function shareWA(){
+if(!last)return;
+let t=T[L];
+let txt=t.msg+'\n'+t.net+' : '+last.net.toFixed(2)+t.dh;
+if(last.dep)txt+='\n'+t.reste+' : '+last.reste.toFixed(2)+t.dh;
+txt+='\nhttps://ezkikd-lgtm.github.io/hisabat-magrib/';
+window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+load();
 setLang('ar');
 </script>
 </body>
