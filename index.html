@@ -3,18 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حاسبة الصالير والربح - أفريقيا</title>
+<title>حاسبة الصالير والربح الصافي</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#222}
-.box{max-width:480px;margin:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 12px #0002}
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
+.box{max-width:480px;margin:auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+h1{font-size:22px;text-align:center;margin:8px 0 4px}
+.slogan{text-align:center;color:#555;margin:0 0 14px}
+h2{font-size:16px;color:#555;margin-top:24px}
+label{font-weight:bold;font-size:14px}
+input,select{width:100%;padding:13px;font-size:17px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;background:#fff}
+.check{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.check input{width:22px;height:22px;margin:0}
+button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;border:0;border-radius:10px}
 .top{display:flex;justify-content:flex-end}
-#lang{width:auto;padding:8px 12px;border-radius:20px;border:1px solid #ccc;font-size:15px}
-h1{font-size:23px;text-align:center;color:#0a7a42;margin:10px 0 4px}
-.slogan{text-align:center;color:#555;font-size:16px;margin:0 0 8px}
-label{display:block;margin:14px 0 6px;font-weight:bold}
-input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}
-button{width:100%;padding:14px;margin-top:18px;background:#0a7a42;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold}
-.res{margin-top:18px;background:#eaf7ef;border-radius:12px;padding:14px;line-height:2}
+#lang{width:auto;padding:8px 12px;border-radius:20px;font-size:15px;margin:0}
+#r{margin-top:20px;font-size:16px;line-height:1.9}
+.net{font-size:22px;font-weight:bold;color:#0a7d42}
+.reste{font-size:24px;font-weight:bold;color:#0b5fa5}
+.neg{color:#c0392b}
+#share{display:none;margin-top:16px;background:#25d366}
 </style>
 </head>
 <body>
@@ -24,74 +31,179 @@ button{width:100%;padding:14px;margin-top:18px;background:#0a7a42;color:#fff;bor
 <option value="ar">🌐 العربية</option><option value="fr">Français</option>
 <option value="en">English</option><option value="pt">Português</option>
 <option value="es">Español</option><option value="sw">Kiswahili</option>
+<option value="zgh">ⵜⴰⵎⴰⵣⵉⵖⵜ</option>
 </select>
 </div>
 <h1 id="t_title"></h1>
 <p class="slogan" id="t_slogan"></p>
 <label id="t_country"></label>
-<select id="country" onchange="setCountry()">
-<option value="MAD" data-lang="ar">🇲🇦 Morocco (MAD)</option>
-<option value="DZD" data-lang="ar">🇩🇿 Algeria (DZD)</option>
-<option value="TND" data-lang="ar">🇹🇳 Tunisia (TND)</option>
-<option value="EGP" data-lang="ar">🇪🇬 Egypt (EGP)</option>
-<option value="LYD" data-lang="ar">🇱🇾 Libya (LYD)</option>
-<option value="MRU" data-lang="ar">🇲🇷 Mauritania (MRU)</option>
-<option value="SDG" data-lang="ar">🇸🇩 Sudan (SDG)</option>
-<option value="XOF" data-lang="fr">🇸🇳 Senegal (XOF)</option>
-<option value="XOF" data-lang="fr">🇨🇮 Côte d'Ivoire (XOF)</option>
-<option value="XOF" data-lang="fr">🇲🇱 Mali (XOF)</option>
-<option value="XOF" data-lang="fr">🇧🇫 Burkina Faso (XOF)</option>
-<option value="XOF" data-lang="fr">🇳🇪 Niger (XOF)</option>
-<option value="XAF" data-lang="fr">🇨🇲 Cameroon (XAF)</option>
-<option value="XAF" data-lang="fr">🇬🇦 Gabon (XAF)</option>
-<option value="CDF" data-lang="fr">🇨🇩 DR Congo (CDF)</option>
-<option value="MGA" data-lang="fr">🇲🇬 Madagascar (MGA)</option>
-<option value="NGN" data-lang="en">🇳🇬 Nigeria (NGN)</option>
-<option value="GHS" data-lang="en">🇬🇭 Ghana (GHS)</option>
-<option value="KES" data-lang="sw">🇰🇪 Kenya (KES)</option>
-<option value="TZS" data-lang="sw">🇹🇿 Tanzania (TZS)</option>
-<option value="UGX" data-lang="sw">🇺🇬 Uganda (UGX)</option>
-<option value="ZAR" data-lang="en">🇿🇦 South Africa (ZAR)</option>
-<option value="ETB" data-lang="en">🇪🇹 Ethiopia (ETB)</option>
-<option value="ZMW" data-lang="en">🇿🇲 Zambia (ZMW)</option>
-<option value="AOA" data-lang="pt">🇦🇴 Angola (AOA)</option>
-<option value="MZN" data-lang="pt">🇲🇿 Mozambique (MZN)</option>
-<option value="CVE" data-lang="pt">🇨🇻 Cabo Verde (CVE)</option>
-<option value="XAF" data-lang="es">🇬🇶 Equatorial Guinea (XAF)</option>
-</select>
-<label id="t_salary"></label><input id="salary" type="number" placeholder="0">
-<label id="t_rent"></label><input id="rent" type="number" placeholder="0">
-<label id="t_food"></label><input id="food" type="number" placeholder="0">
-<label id="t_transport"></label><input id="transport" type="number" placeholder="0">
-<label id="t_bills"></label><input id="bills" type="number" placeholder="0">
-<label id="t_other"></label><input id="other" type="number" placeholder="0">
+<select id="country" onchange="setCountry()"></select>
+<label id="t_brut"></label>
+<input id="brut" type="number">
+<div id="insbox" style="display:none">
+<label id="insName"></label>
+<input id="ins" type="number" step="0.01">
+<label id="t_tax"></label>
+<input id="tax" type="number" step="0.1" placeholder="0">
+</div>
+<h2 id="t_opt"></h2>
+<div class="check">
+<input id="marie" type="checkbox">
+<label id="t_marie" for="marie"></label>
+</div>
+<label id="t_enfants"></label>
+<input id="enfants" type="number">
+<label id="t_cimr"></label>
+<input id="cimr" type="number">
+<label id="t_mutuelle"></label>
+<input id="mutuelle" type="number">
+<h2 id="t_dep"></h2>
+<label id="t_loyer"></label><input id="loyer" type="number">
+<label id="t_factures"></label><input id="factures" type="number">
+<label id="t_nourriture"></label><input id="nourriture" type="number">
+<label id="t_transport"></label><input id="transport" type="number">
+<label id="t_sante"></label><input id="sante" type="number">
+<label id="t_sport"></label><input id="sport" type="number">
+<label id="t_aide"></label><input id="aide" type="number">
+<label id="t_ecole"></label><input id="ecole" type="number">
+<label id="t_poche"></label><input id="poche" type="number">
+<label id="t_credits"></label><input id="credits" type="number">
+<label id="t_epargne"></label><input id="epargne" type="number">
+<label id="t_autresdep"></label><input id="autresdep" type="number">
 <button id="t_calc" onclick="calc()"></button>
-<div class="res" id="result"></div>
+<div id="r"></div>
+<button id="share" onclick="shareWA()"></button>
 </div>
 <script>
+let L='ar',last=null,CUR='MAD',INSNAME='CNSS + AMO',ISMA=true;
+const COUNTRIES=[
+['MA','🇲🇦 Morocco','MAD','ar',6.74,'CNSS + AMO'],
+['DZ','🇩🇿 Algeria','DZD','ar',9,'CNAS'],
+['TN','🇹🇳 Tunisia','TND','ar',9.18,'CNSS'],
+['EG','🇪🇬 Egypt','EGP','ar',11,'التأمينات الاجتماعية'],
+['LY','🇱🇾 Libya','LYD','ar',3.75,'الضمان الاجتماعي'],
+['MR','🇲🇷 Mauritania','MRU','ar',1,'CNSS'],
+['SN','🇸🇳 Senegal','XOF','fr',5.6,'IPRES + CSS'],
+['CI',"🇨🇮 Côte d'Ivoire",'XOF','fr',6.3,'CNPS'],
+['ML','🇲🇱 Mali','XOF','fr',3.6,'INPS'],
+['CM','🇨🇲 Cameroon','XAF','fr',4.2,'CNPS'],
+['CD','🇨🇩 DR Congo','CDF','fr',5,'CNSS'],
+['NG','🇳🇬 Nigeria','NGN','en',8,'Pension'],
+['GH','🇬🇭 Ghana','GHS','en',5.5,'SSNIT'],
+['KE','🇰🇪 Kenya','KES','sw',6,'NSSF + SHIF'],
+['TZ','🇹🇿 Tanzania','TZS','sw',10,'NSSF'],
+['UG','🇺🇬 Uganda','UGX','sw',5,'NSSF'],
+['ZA','🇿🇦 South Africa','ZAR','en',1,'UIF'],
+['ET','🇪🇹 Ethiopia','ETB','en',7,'Pension'],
+['AO','🇦🇴 Angola','AOA','pt',3,'INSS'],
+['MZ','🇲🇿 Mozambique','MZN','pt',3,'INSS']
+];
+const IDS=['brut','enfants','cimr','mutuelle','loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep'];
 const T={
-ar:["حاسبة الصالير والمصاريف والربح","فين كيمشي صاليرك؟ دابا غادي تعرف.","اختار الدولة ديالك","الصالير الشهري","الكراء","الماكلة والتقدية","الترانسبور","الماء والضو والأنترنت","مصاريف أخرى","احسب الربح","مجموع المصاريف","اللي غادي يبقى ليك","نسبة المصاريف من الصالير","rtl"],
-fr:["Calculateur de salaire et d'épargne","Où part ton salaire ? Tu vas le savoir.","Choisis ton pays","Salaire mensuel","Loyer","Nourriture","Transport","Eau, électricité, internet","Autres dépenses","Calculer","Total des dépenses","Il te reste","Part des dépenses","ltr"],
-en:["Salary and Savings Calculator","Where does your salary go? Now you'll know.","Choose your country","Monthly salary","Rent","Food","Transport","Bills and internet","Other expenses","Calculate","Total expenses","You keep","Expenses share","ltr"],
-pt:["Calculadora de salário e poupança","Para onde vai o teu salário? Agora vais saber.","Escolhe o teu país","Salário mensal","Renda","Comida","Transporte","Água, luz e internet","Outras despesas","Calcular","Despesas totais","Sobra-te","Percentagem de despesas","ltr"],
-es:["Calculadora de salario y ahorro","¿A dónde va tu salario? Ahora lo sabrás.","Elige tu país","Salario mensual","Alquiler","Comida","Transporte","Agua, luz e internet","Otros gastos","Calcular","Gastos totales","Te queda","Porcentaje de gastos","ltr"],
-sw:["Kikokotoo cha Mshahara na Akiba","Mshahara wako unaenda wapi? Sasa utajua.","Chagua nchi yako","Mshahara wa mwezi","Kodi ya nyumba","Chakula","Usafiri","Maji, umeme na intaneti","Gharama nyingine","Kokotoa","Jumla ya gharama","Unabakiwa na","Asilimia ya gharama","ltr"]
+ar:{dir:'rtl',title:'حاسبة الصالير والربح الصافي',slogan:'فين كيمشي صاليرك؟ دابا غادي تعرف.',country:'اختار الدولة ديالك',tax:'الضريبة على الدخل (%)، خليها خاوية إلا ما عارفش',brut:'الصالير الشهري قبل الاقتطاعات',opt:'خانات اختيارية، خليها خاوية إلا ما عندكش',marie:'متزوج والزوج ولا الزوجة ما خدامش',enfants:'عدد الوليدات',cimr:'إلا كانت الشركة كتقطع ليك فلوس للتقاعد زيادة على التأمين، دخل النسبة (%)',mutuelle:'اشتراك التأمين الصحي ديال الشركة (الموتويل)، إلا كيتقطع ليك من الصالير (في الشهر)',dep:'المصاريف والالتزامات الشهرية',loyer:'الكراء إلا كنتي كاري',factures:'الماء والضو والانترنت والهاتف',nourriture:'التقدية والماكلة',transport:'التنقل والبنزين',sante:'العلاج والأدوية اللي كتخلصها من جيبك',sport:'النادي الرياضي والترفيه: لاصال، قهوة، اشتراكات...',aide:'مساعدة الوالدين والعائلة',ecole:'مدرسة الوليدات',poche:'مصروف الوليدات: شحال كتعطيهم في الشهر كامل',credits:'القروض والالتزامات الشهرية: قرض، تسبيق...',epargne:'التوفير: شحال بغيتي تخبي كل شهر',autresdep:'مصاريف أخرى',calc:'احسب',share:'صيفط النتيجة في واتساب',ex:'مثال: ',cnss:'اقتطاع CNSS',amo:'اقتطاع AMO ديال الصحة',rcimr:'فلوس التقاعد الزيادة على التأمين',rmut:'اشتراك التأمين الصحي ديال الشركة',impot:'الضريبة على الدخل',ded:' (من بعد تخفيض العائلة)',net:'الصالير الصافي اللي غادي يوصلك',totaldep:'مجموع المصاريف والالتزامات والتوفير',pct:'مصاريفك كتمثل من صاليرك',reste:'الربح الصافي اللي غادي يبقى ليك',warn:'رد البال: مصاريفك كتر من صاليرك',note:'هادي نتيجة تقريبية، تقدر تختلف شوية على حساب الشركة والدولة.',msg:'حسبت صاليري الصافي واللي غادي يبقى ليا من بعد المصاريف. جرب حتى نتا:'},
+fr:{dir:'ltr',title:'Salaire et reste net',slogan:'Où part ton salaire ? Tu vas le savoir.',country:'Choisis ton pays',tax:'Impôt sur le revenu (%), laissez vide si inconnu',brut:'Salaire brut mensuel',opt:'Options, laissez vide si vous n\'en avez pas',marie:'Marié(e) et conjoint sans revenu',enfants:'Nombre d\'enfants à charge',cimr:'Si l\'entreprise prélève de l\'argent pour la retraite en plus de l\'assurance, mettez le pourcentage (%)',mutuelle:'Cotisation assurance santé de l\'entreprise (mutuelle), si prélevée sur votre salaire (par mois)',dep:'Dépenses et engagements mensuels',loyer:'Loyer si vous louez',factures:'Eau, électricité, internet, téléphone',nourriture:'Courses et nourriture',transport:'Transport et carburant',sante:'Soins et médicaments payés de votre poche',sport:'Sport et loisirs : salle, café, abonnements...',aide:'Aide aux parents et à la famille',ecole:'École des enfants',poche:'Argent de poche des enfants, total du mois',credits:'Crédits et engagements mensuels : prêt, avance...',epargne:'Épargne : combien voulez-vous mettre de côté',autresdep:'Autres dépenses',calc:'Calculer',share:'Envoyer le résultat sur WhatsApp',ex:'Ex : ',cnss:'CNSS',amo:'AMO',rcimr:'Argent retraite en plus de l\'assurance',rmut:'Cotisation assurance santé entreprise',impot:'Impôt sur le revenu',ded:' (après déduction familiale)',net:'Salaire net',totaldep:'Total dépenses, engagements et épargne',pct:'Vos dépenses représentent de votre salaire',reste:'Reste net qu\'il vous restera',warn:'Attention : vos dépenses dépassent votre salaire',note:'Résultat approximatif, peut varier selon l\'entreprise et le pays.',msg:'J\'ai calculé mon salaire net et ce qu\'il me restera après les dépenses. Essaie aussi :'},
+en:{dir:'ltr',title:'Salary and Net Left Calculator',slogan:'Where does your salary go? Now you will know.',country:'Choose your country',tax:'Income tax (%), leave empty if unknown',brut:'Monthly gross salary',opt:'Optional fields, leave empty if none',marie:'Married, spouse not working',enfants:'Number of children',cimr:'If your company takes pension money on top of insurance, enter the percentage (%)',mutuelle:'Company health insurance contribution, if deducted from your salary (per month)',dep:'Monthly expenses and commitments',loyer:'Rent if you rent',factures:'Water, electricity, internet, phone',nourriture:'Groceries and food',transport:'Transport and fuel',sante:'Treatment and medicine you pay yourself',sport:'Gym and leisure: sport, coffee, subscriptions...',aide:'Help to parents and family',ecole:'Children school',poche:'Children pocket money, monthly total',credits:'Monthly loans and commitments: loan, advance...',epargne:'Savings: how much you want to put aside',autresdep:'Other expenses',calc:'Calculate',share:'Send result on WhatsApp',ex:'e.g. ',cnss:'CNSS contribution',amo:'AMO health contribution',rcimr:'Pension money on top of insurance',rmut:'Company health insurance contribution',impot:'Income tax',ded:' (after family deduction)',net:'Your net salary',totaldep:'Total expenses, commitments and savings',pct:'Your expenses are of your salary',reste:'Net left for you',warn:'Warning: your expenses exceed your salary',note:'Approximate result, may vary by company and country.',msg:'I calculated my net salary and what is left after expenses. Try it too:'},
+pt:{dir:'ltr',title:'Salário e resto líquido',slogan:'Para onde vai o teu salário? Agora vais saber.',country:'Escolhe o teu país',tax:'Imposto sobre o rendimento (%), deixa vazio se não souberes',brut:'Salário bruto mensal',opt:'Campos opcionais, deixa vazio se não tiveres',marie:'Casado(a), cônjuge sem trabalho',enfants:'Número de filhos',cimr:'Se a empresa desconta pensão além do seguro, põe a percentagem (%)',mutuelle:'Seguro de saúde da empresa, se descontado do salário (por mês)',dep:'Despesas e compromissos mensais',loyer:'Renda se alugas',factures:'Água, luz, internet, telefone',nourriture:'Compras e comida',transport:'Transporte e combustível',sante:'Tratamento e medicamentos pagos por ti',sport:'Ginásio e lazer: desporto, café, assinaturas...',aide:'Ajuda aos pais e à família',ecole:'Escola dos filhos',poche:'Mesada dos filhos, total do mês',credits:'Créditos e compromissos mensais',epargne:'Poupança: quanto queres guardar',autresdep:'Outras despesas',calc:'Calcular',share:'Enviar resultado no WhatsApp',ex:'Ex: ',cnss:'CNSS',amo:'AMO',rcimr:'Pensão além do seguro',rmut:'Seguro de saúde da empresa',impot:'Imposto sobre o rendimento',ded:' (após dedução familiar)',net:'O teu salário líquido',totaldep:'Total despesas, compromissos e poupança',pct:'As tuas despesas são do teu salário',reste:'Resto líquido para ti',warn:'Atenção: as despesas superam o salário',note:'Resultado aproximado, pode variar por empresa e país.',msg:'Calculei o meu salário líquido e o que sobra após as despesas. Experimenta também:'},
+es:{dir:'ltr',title:'Salario y resto neto',slogan:'¿A dónde va tu salario? Ahora lo sabrás.',country:'Elige tu país',tax:'Impuesto sobre la renta (%), déjalo vacío si no lo sabes',brut:'Salario bruto mensual',opt:'Campos opcionales, déjelos vacíos si no tiene',marie:'Casado/a y cónyuge sin ingresos',enfants:'Número de hijos',cimr:'Si la empresa te descuenta pensión además del seguro, pon el porcentaje (%)',mutuelle:'Cuota del seguro médico de la empresa, si te la descuentan (al mes)',dep:'Gastos y compromisos mensuales',loyer:'Alquiler si alquilas',factures:'Agua, luz, internet, teléfono',nourriture:'Compra y comida',transport:'Transporte y gasolina',sante:'Tratamiento y medicinas que pagas tú',sport:'Gimnasio y ocio: deporte, café, suscripciones...',aide:'Ayuda a los padres y la familia',ecole:'Escuela de los hijos',poche:'Dinero de bolsillo de los hijos, total del mes',credits:'Préstamos y compromisos mensuales',epargne:'Ahorro: cuánto quieres guardar',autresdep:'Otros gastos',calc:'Calcular',share:'Enviar resultado por WhatsApp',ex:'Ej: ',cnss:'Cotización CNSS',amo:'Cotización AMO salud',rcimr:'Pensión además del seguro',rmut:'Seguro médico empresa',impot:'Impuesto sobre la renta',ded:' (tras deducción familiar)',net:'Tu salario neto',totaldep:'Total gastos, compromisos y ahorro',pct:'Tus gastos representan de tu salario',reste:'Resto neto que te quedará',warn:'Atención: tus gastos superan tu salario',note:'Resultado aproximado, puede variar según empresa y país.',msg:'Calculé mi salario neto y lo que me queda tras los gastos. Pruébalo también:'},
+sw:{dir:'ltr',title:'Mshahara na Kilichobaki',slogan:'Mshahara wako unaenda wapi? Sasa utajua.',country:'Chagua nchi yako',tax:'Kodi ya mapato (%), acha wazi kama hujui',brut:'Mshahara wa mwezi kabla ya makato',opt:'Sehemu za hiari, acha wazi kama huna',marie:'Umeoa/umeolewa, mwenza hafanyi kazi',enfants:'Idadi ya watoto',cimr:'Kama kampuni inakata pensheni zaidi ya bima, weka asilimia (%)',mutuelle:'Bima ya afya ya kampuni, kama inakatwa mshaharani (kwa mwezi)',dep:'Gharama na ahadi za mwezi',loyer:'Kodi ya nyumba kama unapanga',factures:'Maji, umeme, intaneti, simu',nourriture:'Chakula na manunuzi',transport:'Usafiri na mafuta',sante:'Matibabu na dawa unazolipa mwenyewe',sport:'Michezo na burudani: gym, kahawa, usajili...',aide:'Msaada kwa wazazi na familia',ecole:'Shule ya watoto',poche:'Pesa za watoto, jumla ya mwezi',credits:'Mikopo na ahadi za mwezi',epargne:'Akiba: unataka kuweka kiasi gani',autresdep:'Gharama nyingine',calc:'Kokotoa',share:'Tuma matokeo WhatsApp',ex:'Mfano: ',cnss:'CNSS',amo:'AMO',rcimr:'Pensheni zaidi ya bima',rmut:'Bima ya afya ya kampuni',impot:'Kodi ya mapato',ded:' (baada ya punguzo la familia)',net:'Mshahara wako halisi',totaldep:'Jumla ya gharama, ahadi na akiba',pct:'Gharama zako ni za mshahara wako',reste:'Kilichobaki kwako',warn:'Tahadhari: gharama zinazidi mshahara',note:'Matokeo ya kukadiria, yanaweza kutofautiana kwa kampuni na nchi.',msg:'Nimekokotoa mshahara wangu halisi na kilichobaki baada ya gharama. Jaribu pia:'},
+zgh:{dir:'ltr',title:'ⴰⵎⵓⵔ ⴷ ⵓⵢⵍⵍⵉ ⵔⴰⴷ ⵉⵇⵇⵉⵎⵏ',slogan:'ⵎⴰⵏⵉ ⵉⵜⵜⴷⴷⵓ ⵓⵎⵓⵔ ⵏⵏⴽ? ⴷⵖⵢⴰ ⵔⴰⴷ ⵜⵙⵙⵏⴷ.',country:'ⵙⵜⵉ ⵜⴰⵎⴰⵣⵉⵔⵜ ⵏⵏⴽ',tax:'ⵜⴰⴱⵣⴳⵉⵜ ⵅⴼ ⵓⵎⵓⵔ (%)',brut:'ⴰⵎⵓⵔ ⴰⵎⵇⵇⵔⴰⵏ ⵏ ⵓⵢⵢⵓⵔ',opt:'ⵉⵙⵓⵔⴰⴼ ⵉⵎⵢⴰⵏⵏ, ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ',marie:'ⵜⵓⵛⴽⵉⴷ ⴷ ⵓⵎⵢⴰⵡⴰⵙ ⵓⵔ ⵉⵅⴷⴷⵎ',enfants:'ⵓⵟⵟⵓⵏ ⵏ ⵉⵔⴰⵡⵏ',cimr:'ⵎⴰⵛⵛ ⵜⵎⵙⵙⵓⵔⵜ ⵜⵜⵓⵙⵓⵔⴼ ⴰⴽ ⵉⴷⵔⵉⵎⵏ ⵏ ⵜⵏⴼⴰⵍⵉⵜ ⵏⵏⵉⴳ ⵓⵙⵓⵔⴰⵏⵙ, ⴽⵛⵎ ⴰⵏⵙⴱⴰ (%)',mutuelle:'ⴰⵛⵜⵉⵔⴰⴽ ⵏ ⵓⵙⵓⵔⴰⵏⵙ ⵏ ⵜⴷⵓⵙⵉ (ⴳ ⵓⵢⵢⵓⵔ)',dep:'ⵉⵙⵔⴰⴼⵏ ⴷ ⵉⵍⵜⵉⵣⴰⵎⴰⵜ ⵏ ⵓⵢⵢⵓⵔ',loyer:'ⴰⴽⵔⴰⵢ ⵎⴰⵛⵛ ⵜⴽⵔⵉⴷ',factures:'ⴰⵎⴰⵏ, ⵜⴰⴼⴰⵡⵜ, ⴰⵏⵜⵉⵔⵏⵉⵜ, ⴰⵜⵉⵍⵉⴼⵓⵏ',nourriture:'ⵜⴰⵇⴷⵢⴰ ⴷ ⵓⵛⵛⵉ',transport:'ⴰⵎⵓⴷⴷⵓ ⴷ ⵓⴱⵏⵣⵉⵏ',sante:'ⴰⵙⵊⵊⵉ ⴷ ⵉⵙⴰⴼⴰⵔⵏ',sport:'ⴰⵏⴰⴷⵉ ⴰⵔⵢⴰⴹⵉ ⴷ ⵓⵜⵔⴼⵉⵀ',aide:'ⵜⴰⵡⵙⵙⴰ ⵏ ⵉⵎⴰⵔⴰⵡⵏ ⴷ ⵜⵡⵊⴰ',ecole:'ⵜⵉⵏⵎⵍ ⵏ ⵉⵔⴰⵡⵏ',poche:'ⵍⵎⵚⵔⵓⴼ ⵏ ⵉⵔⴰⵡⵏ',credits:'ⵉⵔⴹⴰⵍⵏ ⴷ ⵉⵍⵜⵉⵣⴰⵎⴰⵜ',epargne:'ⴰⵙⵏⵊⵎ',autresdep:'ⵉⵙⵔⴰⴼⵏ ⵢⴰⴹⵏⵉⵏ',calc:'ⵙⵉⴹⵏ',share:'ⵙⵙⵉⴼⴹ ⵜⴰⴳⴳⵓⵔⴰ ⴳ ⵡⴰⵜⵙⴰⴱ',ex:'ⴰⵎⴷⵢⴰ: ',cnss:'ⴰⵙⵓⵔⴼ CNSS',amo:'ⴰⵙⵓⵔⴼ AMO',rcimr:'ⵉⴷⵔⵉⵎⵏ ⵏ ⵜⵏⴼⴰⵍⵉⵜ',rmut:'ⴰⵛⵜⵉⵔⴰⴽ ⵏ ⵓⵙⵓⵔⴰⵏⵙ ⵏ ⵜⴷⵓⵙⵉ',impot:'ⵜⴰⴱⵣⴳⵉⵜ ⵅⴼ ⵓⵎⵓⵔ',ded:' (ⴷⴼⴼⵉⵔ ⵓⵙⵏⵇⵇⵙ ⵏ ⵜⵡⵊⴰ)',net:'ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵏⵏⴽ',totaldep:'ⴰⵎⵓⵏ ⵏ ⵉⵙⵔⴰⴼⵏ',pct:'ⵉⵙⵔⴰⴼⵏ ⵏⵏⴽ ⵙⴳ ⵓⵎⵓⵔ',reste:'ⴰⵢⵍⵍⵉ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎⵏ',warn:'ⵔⴷ ⴰⵍⴱⴰⵍ: ⵉⵙⵔⴰⴼⵏ ⵓⴳⴳⴰⵔ ⵏ ⵓⵎⵓⵔ',note:'ⵜⴰⴳⴳⵓⵔⴰ ⵜⴰⵎⵇⵔⴰⴱⵜ.',msg:'ⵙⵉⴹⵏⵖ ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵉⵏⵓ. ⴰⵔⵎ ⴽⵢⵢⵉ ⴰⵡⴷ:'}
 };
-const keys=["title","slogan","country","salary","rent","food","transport","bills","other","calc"];
-let lang="ar",cur="MAD";
-function setLang(l){lang=l;const t=T[l];document.documentElement.dir=t[13];
-keys.forEach((k,i)=>document.getElementById("t_"+k).textContent=t[i]);
-document.getElementById("lang").value=l;calc();}
-function setCountry(){const s=document.getElementById("country");
-cur=s.value;setLang(s.options[s.selectedIndex].dataset.lang);}
-function v(id){return parseFloat(document.getElementById(id).value)||0;}
-function calc(){const s=v("salary"),e=v("rent")+v("food")+v("transport")+v("bills")+v("other");
-const t=T[lang],per=s?Math.round(e/s*100):0;
-document.getElementById("result").innerHTML=
-t[10]+": <b>"+e.toLocaleString()+" "+cur+"</b><br>"+
-t[11]+": <b>"+(s-e).toLocaleString()+" "+cur+"</b><br>"+
-t[12]+": <b>"+per+"%</b>";}
-setLang("ar");
+function buildCountries(){
+let s=document.getElementById('country');
+COUNTRIES.forEach((c,i)=>{let o=document.createElement('option');o.value=i;o.textContent=c[1]+' ('+c[2]+')';s.appendChild(o);});
+}
+function setCountry(){
+let c=COUNTRIES[document.getElementById('country').value];
+CUR=c[2];INSNAME=c[5];ISMA=c[0]=='MA';
+document.getElementById('ins').value=c[4];
+document.getElementById('insbox').style.display=ISMA?'none':'block';
+setLang(c[3]);
+}
+function setLang(l){
+L=l;let t=T[l];
+document.documentElement.lang=l;
+document.documentElement.dir=t.dir;
+document.title=t.title;
+document.getElementById('lang').value=l;
+['title','slogan','country','tax','brut','opt','marie','enfants','cimr','mutuelle','dep','loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep','calc'].forEach(k=>document.getElementById('t_'+k).textContent=t[k]+(['brut','loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep'].includes(k)?' ('+CUR+')':''));
+document.getElementById('insName').textContent=INSNAME+' %';
+document.getElementById('share').textContent=t.share;
+brut.placeholder=t.ex+'8000';enfants.placeholder=t.ex+'2';cimr.placeholder=t.ex+'3';mutuelle.placeholder=t.ex+'150';
+loyer.placeholder=t.ex+'2000';factures.placeholder=t.ex+'400';nourriture.placeholder=t.ex+'1500';transport.placeholder=t.ex+'500';sante.placeholder=t.ex+'300';sport.placeholder=t.ex+'250';aide.placeholder=t.ex+'1000';ecole.placeholder=t.ex+'800';poche.placeholder=t.ex+'300';credits.placeholder=t.ex+'1000';epargne.placeholder=t.ex+'500';autresdep.placeholder=t.ex+'300';
+if(document.getElementById('r').innerHTML)calc();
+}
+function ir(s){
+let a=s*12,t=0,p=0;
+let b=[[40000,0],[50000,.10],[60000,.20],[80000,.30],[180000,.34],[1e12,.37]];
+for(let x of b){if(a>p){t+=(Math.min(a,x[0])-p)*x[1];p=x[0];}}
+return t/12;
+}
+function save(){
+let o={marie:document.getElementById('marie').checked,country:document.getElementById('country').value};
+IDS.forEach(id=>o[id]=document.getElementById(id).value);
+localStorage.setItem('hisabat',JSON.stringify(o));
+}
+function load(){
+try{
+let o=JSON.parse(localStorage.getItem('hisabat'));
+if(!o)return;
+IDS.forEach(id=>{if(o[id])document.getElementById(id).value=o[id];});
+document.getElementById('marie').checked=!!o.marie;
+if(o.country)document.getElementById('country').value=o.country;
+}catch(e){}
+}
+function calc(){
+let t=T[L];
+let v=id=>+document.getElementById(id).value||0;
+let brut=v('brut'),cnss=0,amo=0,impot=0,insAmt=0;
+let cimr=brut*v('cimr')/100;
+let mutuelle=v('mutuelle');
+let famille=Math.min(v('enfants')+(document.getElementById('marie').checked?1:0),6);
+if(ISMA){
+cnss=Math.min(brut,6000)*0.0448;
+amo=brut*0.0226;
+let frais=Math.min(brut*0.25,2916.67);
+let imposable=brut-cnss-amo-cimr-frais;
+impot=Math.max(ir(imposable)-famille*30,0);
+}else{
+insAmt=brut*v('ins')/100;
+impot=brut*v('tax')/100;
+}
+let net=brut-cnss-amo-insAmt-cimr-mutuelle-impot;
+let dep=v('loyer')+v('factures')+v('nourriture')+v('transport')+v('sante')+v('sport')+v('aide')+v('ecole')+v('poche')+v('credits')+v('epargne')+v('autresdep');
+let reste=net-dep;
+last={net:net,dep:dep,reste:reste};
+save();
+let f=n=>n.toFixed(2)+' '+CUR;
+let h='';
+if(ISMA)h=t.cnss+' : '+f(cnss)+'<br>'+t.amo+' : '+f(amo);
+else h=INSNAME+' : '+f(insAmt);
+if(cimr)h+='<br>'+t.rcimr+' : '+f(cimr);
+if(mutuelle)h+='<br>'+t.rmut+' : '+f(mutuelle);
+h+='<br>'+t.impot+' : '+f(impot);
+if(ISMA&&famille)h+=t.ded;
+h+='<br><span class="net">'+t.net+' : '+f(net)+'</span>';
+if(dep){
+h+='<br>'+t.totaldep+' : '+f(dep);
+if(net>0)h+='<br>'+t.pct+' : '+(dep/net*100).toFixed(0)+'%';
+h+='<br><span class="reste'+(reste<0?' neg':'')+'">'+t.reste+' : '+f(reste)+'</span>';
+if(reste<0)h+='<br><b class="neg">'+t.warn+'</b>';
+}
+h+='<br><small>'+t.note+'</small>';
+document.getElementById('r').innerHTML=h;
+document.getElementById('share').style.display='block';
+}
+function shareWA(){
+if(!last)return;
+let t=T[L];
+let txt=t.msg+'\n'+t.net+' : '+last.net.toFixed(2)+' '+CUR;
+if(last.dep)txt+='\n'+t.reste+' : '+last.reste.toFixed(2)+' '+CUR;
+txt+='\nhttps://ezkikd-lgtm.github.io/hisabat-magrib/';
+window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+buildCountries();
+load();
+setCountry();
 </script>
 </body>
 </html>
