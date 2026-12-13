@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Salaire Net Maroc 2026</title>
+<title>حاسبة الصالير الصافي في المغرب</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
 .box{max-width:480px;margin:auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
@@ -12,28 +12,67 @@ h2{font-size:16px;color:#555;margin-top:24px}
 label{font-weight:bold;font-size:14px}
 input{width:100%;padding:13px;font-size:17px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 button{width:100%;padding:15px;font-size:18px;background:#0a7d42;color:#fff;border:0;border-radius:10px}
+.lang{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.lang button{flex:1;background:#e8ecef;color:#222;padding:10px 4px;font-size:14px;min-width:70px}
+.lang button.on{background:#0a7d42;color:#fff}
 #r{margin-top:20px;font-size:16px;line-height:1.9}
-.net{font-size:26px;font-weight:bold;color:#0a7d42}
+.net{font-size:24px;font-weight:bold;color:#0a7d42}
 </style>
 </head>
 <body>
 <div class="box">
-<h1>Calculateur Salaire Net Maroc</h1>
-<label>Salaire brut mensuel (DH)</label>
-<input id="brut" type="number" placeholder="Ex : 8000">
-<h2>Options (facultatif)</h2>
-<label>Nombre d'enfants à charge</label>
-<input id="enfants" type="number" placeholder="Ex : 2">
-<label>Retraite complémentaire CIMR (%)</label>
-<input id="cimr" type="number" placeholder="Ex : 3">
-<label>Mutuelle (DH / mois)</label>
-<input id="mutuelle" type="number" placeholder="Ex : 150">
-<label>Autres retenues : prêt, avance... (DH)</label>
-<input id="autres" type="number" placeholder="Ex : 500">
-<button onclick="calc()">Calculer</button>
+<div class="lang">
+<button data-l="ar" onclick="setLang('ar')">العربية</button>
+<button data-l="fr" onclick="setLang('fr')">Français</button>
+<button data-l="en" onclick="setLang('en')">English</button>
+<button data-l="es" onclick="setLang('es')">Español</button>
+<button data-l="zgh" onclick="setLang('zgh')">ⵜⴰⵎⴰⵣⵉⵖⵜ</button>
+</div>
+<h1 id="t_title"></h1>
+<label id="t_brut"></label>
+<input id="brut" type="number">
+<h2 id="t_opt"></h2>
+<label id="t_enfants"></label>
+<input id="enfants" type="number">
+<label id="t_cimr"></label>
+<input id="cimr" type="number">
+<label id="t_mutuelle"></label>
+<input id="mutuelle" type="number">
+<label id="t_autres"></label>
+<input id="autres" type="number">
+<button id="t_calc" onclick="calc()"></button>
 <div id="r"></div>
 </div>
 <script>
+let L='ar';
+const T={
+ar:{dir:'rtl',title:'حاسبة الصالير الصافي في المغرب',brut:'الصالير الشهري قبل الاقتطاعات (درهم)',opt:'خانات اختيارية، خليها خاوية إلا ما عندكش',enfants:'عدد الوليدات',cimr:'التقاعد التكميلي CIMR (%)',mutuelle:'الموتويل (درهم في الشهر)',autres:'اقتطاعات أخرى: قرض، تسبيق... (درهم)',calc:'احسب',ex:'مثال: ',cnss:'اقتطاع CNSS',amo:'اقتطاع AMO ديال الصحة',rcimr:'التقاعد التكميلي CIMR',rmut:'الموتويل',raut:'اقتطاعات أخرى',impot:'الضريبة على الدخل',ded:' (من بعد تخفيض الوليدات)',net:'الصالير الصافي اللي غادي يوصلك',note:'هادي نتيجة تقريبية، تقدر تختلف شوية على حساب الشركة.',dh:' درهم'},
+fr:{dir:'ltr',title:'Calculateur Salaire Net Maroc',brut:'Salaire brut mensuel (DH)',opt:'Options, laissez vide si vous n\'en avez pas',enfants:'Nombre d\'enfants à charge',cimr:'Retraite complémentaire CIMR (%)',mutuelle:'Mutuelle (DH / mois)',autres:'Autres retenues : prêt, avance... (DH)',calc:'Calculer',ex:'Ex : ',cnss:'CNSS',amo:'AMO',rcimr:'CIMR',rmut:'Mutuelle',raut:'Autres retenues',impot:'Impôt sur le revenu',ded:' (après déduction enfants)',net:'Salaire net',note:'Résultat approximatif, peut varier selon l\'entreprise.',dh:' DH'},
+en:{dir:'ltr',title:'Morocco Net Salary Calculator',brut:'Monthly gross salary (MAD)',opt:'Optional fields, leave empty if none',enfants:'Number of children',cimr:'Supplementary pension CIMR (%)',mutuelle:'Health insurance top-up (MAD / month)',autres:'Other deductions: loan, advance... (MAD)',calc:'Calculate',ex:'e.g. ',cnss:'CNSS contribution',amo:'AMO health contribution',rcimr:'CIMR pension',rmut:'Mutuelle',raut:'Other deductions',impot:'Income tax',ded:' (after children deduction)',net:'Your net salary',note:'Approximate result, may vary by company.',dh:' MAD'},
+es:{dir:'ltr',title:'Calculadora de Salario Neto Marruecos',brut:'Salario bruto mensual (MAD)',opt:'Campos opcionales, déjelos vacíos si no tiene',enfants:'Número de hijos',cimr:'Pensión complementaria CIMR (%)',mutuelle:'Mutua (MAD / mes)',autres:'Otras deducciones: préstamo, anticipo... (MAD)',calc:'Calcular',ex:'Ej: ',cnss:'Cotización CNSS',amo:'Cotización AMO salud',rcimr:'Pensión CIMR',rmut:'Mutua',raut:'Otras deducciones',impot:'Impuesto sobre la renta',ded:' (tras deducción por hijos)',net:'Tu salario neto',note:'Resultado aproximado, puede variar según la empresa.',dh:' MAD'},
+zgh:{dir:'ltr',title:'ⴰⵎⵙⵉⴹⵏ ⵏ ⵓⵎⵓⵔ ⵉⵎⵓⵏⵏ ⴳ ⵍⵎⵖⵔⵉⴱ',brut:'ⴰⵎⵓⵔ ⴰⵎⵇⵇⵔⴰⵏ ⵏ ⵓⵢⵢⵓⵔ (ⴷⵔⵀⵎ)',opt:'ⵉⵙⵓⵔⴰⴼ ⵉⵎⵢⴰⵏⵏ, ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ ⵎⴰⵛⵛ ⵓⵔ ⵜⵏ ⵜⵍⵉⴷ',enfants:'ⵓⵟⵟⵓⵏ ⵏ ⵉⵔⴰⵡⵏ',cimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ ⵜⴰⵎⵏⵉⴹⵜ CIMR (%)',mutuelle:'ⵜⴰⵎⵓⵜⵡⵉⵍⵜ (ⴷⵔⵀⵎ / ⴰⵢⵢⵓⵔ)',autres:'ⵉⵙⵓⵔⴰⴼ ⵢⴰⴹⵏⵉⵏ: ⴰⵔⴹⴰⵍ, ⴰⵣⵔⵉ... (ⴷⵔⵀⵎ)',calc:'ⵙⵉⴹⵏ',ex:'ⴰⵎⴷⵢⴰ: ',cnss:'ⴰⵙⵓⵔⴼ CNSS',amo:'ⴰⵙⵓⵔⴼ AMO ⵏ ⵜⴷⵓⵙⵉ',rcimr:'ⵜⴰⵏⴼⴰⵍⵉⵜ CIMR',rmut:'ⵜⴰⵎⵓⵜⵡⵉⵍⵜ',raut:'ⵉⵙⵓⵔⴰⴼ ⵢⴰⴹⵏⵉⵏ',impot:'ⵜⴰⴱⵣⴳⵉⵜ ⵅⴼ ⵓⵎⵓⵔ',ded:' (ⴷⴼⴼⵉⵔ ⵓⵙⵏⵇⵇⵙ ⵏ ⵉⵔⴰⵡⵏ)',net:'ⴰⵎⵓⵔ ⵉⵎⵓⵏⵏ ⵏⵏⴽ',note:'ⵜⴰⴳⴳⵓⵔⴰ ⵜⴰⵎⵇⵔⴰⴱⵜ, ⵜⵣⵎⵔ ⴰⴷ ⵜⵎⵢⴰⵏ ⵙ ⵜⵎⵙⵙⵓⵔⵜ.',dh:' ⴷⵔⵀⵎ'}
+};
+function setLang(l){
+L=l;let t=T[l];
+document.documentElement.lang=l;
+document.documentElement.dir=t.dir;
+document.title=t.title;
+document.querySelectorAll('.lang button').forEach(b=>b.className=b.dataset.l==l?'on':'');
+t_title.textContent=t.title;
+t_brut.textContent=t.brut;
+t_opt.textContent=t.opt;
+t_enfants.textContent=t.enfants;
+t_cimr.textContent=t.cimr;
+t_mutuelle.textContent=t.mutuelle;
+t_autres.textContent=t.autres;
+t_calc.textContent=t.calc;
+brut.placeholder=t.ex+'8000';
+enfants.placeholder=t.ex+'2';
+cimr.placeholder=t.ex+'3';
+mutuelle.placeholder=t.ex+'150';
+autres.placeholder=t.ex+'500';
+if(document.getElementById('r').innerHTML)calc();
+}
 function ir(s){
 let a=s*12,t=0,p=0;
 let b=[[40000,0],[50000,.10],[60000,.20],[80000,.30],[180000,.34],[1e12,.37]];
@@ -41,6 +80,7 @@ for(let x of b){if(a>p){t+=(Math.min(a,x[0])-p)*x[1];p=x[0];}}
 return t/12;
 }
 function calc(){
+let t=T[L];
 let v=id=>+document.getElementById(id).value||0;
 let brut=v('brut');
 let cnss=Math.min(brut,6000)*0.0448;
@@ -53,17 +93,18 @@ let frais=Math.min(brut*0.25,2916.67);
 let imposable=brut-cnss-amo-cimr-frais;
 let impot=Math.max(ir(imposable)-enfants*30,0);
 let net=brut-cnss-amo-cimr-mutuelle-autres-impot;
-let f=n=>n.toFixed(2)+' DH';
-let h='CNSS : '+f(cnss)+'<br>AMO : '+f(amo);
-if(cimr)h+='<br>CIMR : '+f(cimr);
-if(mutuelle)h+='<br>Mutuelle : '+f(mutuelle);
-if(autres)h+='<br>Autres retenues : '+f(autres);
-h+='<br>Impôt sur le revenu : '+f(impot);
-if(enfants)h+=' (après déduction enfants)';
-h+='<br><span class="net">Salaire net : '+f(net)+'</span>';
-h+='<br><small>Résultat approximatif.</small>';
+let f=n=>n.toFixed(2)+t.dh;
+let h=t.cnss+' : '+f(cnss)+'<br>'+t.amo+' : '+f(amo);
+if(cimr)h+='<br>'+t.rcimr+' : '+f(cimr);
+if(mutuelle)h+='<br>'+t.rmut+' : '+f(mutuelle);
+if(autres)h+='<br>'+t.raut+' : '+f(autres);
+h+='<br>'+t.impot+' : '+f(impot);
+if(enfants)h+=t.ded;
+h+='<br><span class="net">'+t.net+' : '+f(net)+'</span>';
+h+='<br><small>'+t.note+'</small>';
 document.getElementById('r').innerHTML=h;
 }
+setLang('ar');
 </script>
 </body>
 </html>
