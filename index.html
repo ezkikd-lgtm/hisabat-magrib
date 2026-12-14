@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -25,4 +25,166 @@ input:focus,select:focus{outline:none;border-color:#c9a227;box-shadow:0 0 0 3px 
 .check{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .check input{width:22px;height:22px;margin:0;box-shadow:none}
 button{width:100%;padding:16px;font-size:18px;font-weight:bold;background:linear-gradient(150deg,#122f57,#0a1f3d);color:#fff;border:1.5px solid #c9a227;border-radius:999px;box-shadow:0 10px 24px rgba(8,25,55,.35)}
-button:active{transform:scale(.99
+button:active{transform:scale(.99)}
+#r{margin-top:20px;font-size:16px;line-height:1.9;background:linear-gradient(150deg,#0a1f3d,#122f57);color:#fff;border:1.5px solid #c9a227;border-radius:18px;padding:10px 18px}
+#r:empty{display:none}
+.reste{font-size:24px;font-weight:bold;color:#e8cf8a}
+.neg{color:#ff9a9a}
+.pos{color:#0a7d42;font-weight:bold}
+.num{direction:ltr;unicode-bidi:embed;white-space:nowrap}
+#share{display:none;margin-top:16px;background:linear-gradient(150deg,#128c4a,#1eb856);border-color:#25d366}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th,td{border:1px solid #e7dcc0;padding:8px 4px;text-align:center}
+th{background:#0a1f3d;color:#e8cf8a}
+#history{margin-top:20px}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="header">
+<div class="top">
+<select id="lang" onchange="setLang(this.value)">
+<option value="ar">🌐 العربية</option>
+<option value="fr">Français</option>
+<option value="en">English</option>
+<option value="pt">Português</option>
+<option value="es">Español</option>
+<option value="sw">Kiswahili</option>
+<option value="zgh">ⵜⴰⵎⴰⵣⵉⵖⵜ</option>
+</select>
+</div>
+<div class="headrow">
+<div class="logo">🧮</div>
+<div>
+<h1 id="t_title"></h1>
+<p class="slogan" id="t_slogan"></p>
+</div>
+</div>
+</div>
+<div class="content">
+<div class="card">
+<label id="t_country"></label>
+<select id="country" onchange="setCountry()"></select>
+<label id="t_profile"></label>
+<select id="profile" onchange="applyProfile()"></select>
+<label id="t_brut"></label>
+<input id="brut" type="number">
+<label id="t_autre"></label>
+<input id="revenu2" type="number">
+<h2 id="t_opt"></h2>
+<div id="w_marie" class="check">
+<input id="marie" type="checkbox">
+<label id="t_marie" for="marie"></label>
+</div>
+<div id="w_enfants">
+<label id="t_enfants"></label>
+<input id="enfants" type="number">
+</div>
+<div id="w_mutuelle">
+<label id="t_mutuelle"></label>
+<input id="mutuelle" type="number">
+</div>
+<h2 id="t_dep"></h2>
+<div id="w_loyer">
+<label id="t_loyer"></label>
+<input id="loyer" type="number">
+</div>
+<div id="w_factures">
+<label id="t_factures"></label>
+<input id="factures" type="number">
+</div>
+<div id="w_nourriture">
+<label id="t_nourriture"></label>
+<input id="nourriture" type="number">
+</div>
+<div id="w_transport">
+<label id="t_transport"></label>
+<input id="transport" type="number">
+</div>
+<div id="w_sante">
+<label id="t_sante"></label>
+<input id="sante" type="number">
+</div>
+<div id="w_sport">
+<label id="t_sport"></label>
+<input id="sport" type="number">
+</div>
+<div id="w_aide">
+<label id="t_aide"></label>
+<input id="aide" type="number">
+</div>
+<div id="w_ecole">
+<label id="t_ecole"></label>
+<input id="ecole" type="number">
+</div>
+<div id="w_poche">
+<label id="t_poche"></label>
+<input id="poche" type="number">
+</div>
+<div id="w_credits">
+<label id="t_credits"></label>
+<input id="credits" type="number">
+</div>
+<div id="w_epargne">
+<label id="t_epargne"></label>
+<input id="epargne" type="number">
+</div>
+<div id="w_autresdep">
+<label id="t_autresdep"></label>
+<input id="autresdep" type="number">
+</div>
+<h2 id="t_remind"></h2>
+<label id="t_payday"></label>
+<input id="payday" type="number" min="1" max="31" placeholder="28">
+<label id="t_paytime"></label>
+<input id="paytime" type="time" value="09:00">
+<button type="button" id="t_enable" onclick="enableReminder()" style="margin-bottom:10px"></button>
+<button type="button" id="t_test" onclick="testReminder()" style="background:#fff;color:#0a1f3d;box-shadow:none;margin-bottom:14px"></button>
+<div id="remindMsg" style="font-size:14px;color:#0a7d42;margin-bottom:14px"></div>
+<button id="t_calc" onclick="calc()"></button>
+<div id="r"></div>
+<button id="share" onclick="shareWA()"></button>
+<div id="history"></div>
+</div>
+</div>
+</div>
+<script>
+let L='ar',last=null,CUR='MAD';
+const COUNTRIES=[
+['MA','🇲🇦 Morocco','MAD','ar'],['DZ','🇩🇿 Algeria','DZD','ar'],['TN','🇹🇳 Tunisia','TND','ar'],
+['EG','🇪🇬 Egypt','EGP','ar'],['LY','🇱🇾 Libya','LYD','ar'],['MR','🇲🇷 Mauritania','MRU','ar'],
+['SN','🇸🇳 Senegal','XOF','fr'],['CI',"🇨🇮 Côte d'Ivoire",'XOF','fr'],['ML','🇲🇱 Mali','XOF','fr'],
+['CM','🇨🇲 Cameroon','XAF','fr'],['CD','🇨🇩 DR Congo','CDF','fr'],['NG','🇳🇬 Nigeria','NGN','en'],
+['GH','🇬🇭 Ghana','GHS','en'],['KE','🇰🇪 Kenya','KES','sw'],['TZ','🇹🇿 Tanzania','TZS','sw'],
+['UG','🇺🇬 Uganda','UGX','sw'],['ZA','🇿🇦 South Africa','ZAR','en'],['ET','🇪🇹 Ethiopia','ETB','en'],
+['AO','🇦🇴 Angola','AOA','pt'],['MZ','🇲🇿 Mozambique','MZN','pt']
+];
+const DEP=['loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep'];
+const IDS=['brut','revenu2','enfants','mutuelle'].concat(DEP);
+const HIDE={
+single_home:['marie','enfants','loyer','factures','ecole','poche'],
+single_rent:['marie','enfants','ecole','poche'],
+married_no:['enfants','ecole','poche'],
+married_kids:[],
+family:['marie','enfants','ecole','poche']
+};
+const PROF={
+ar:['شنو هي الحالة ديالك؟','أعزب وساكن مع الوالدين','أعزب وكاري بوحدي','متزوج بلا وليدات','متزوج وعندي وليدات','أنا اللي هاز العائلة','في العام غادي يجمع ليك'],
+fr:['Quelle est ta situation ?','Célibataire chez les parents','Célibataire, je loue seul','Marié sans enfants','Marié avec enfants','Je soutiens la famille','En un an, tu auras'],
+en:['What is your situation?','Single, living with parents','Single, renting alone','Married, no children','Married with children','I support my family','In one year, you will have'],
+pt:['Qual é a tua situação?','Solteiro com os pais','Solteiro, alugo sozinho','Casado sem filhos','Casado com filhos','Sustento a família','Num ano, terás'],
+es:['¿Cuál es tu situación?','Soltero con los padres','Soltero, alquilo solo','Casado sin hijos','Casado con hijos','Mantengo a la familia','En un año, tendrás'],
+sw:['Hali yako ni ipi?','Sijaoa, naishi na wazazi','Sijaoa, napanga peke yangu','Nimeoa, sina watoto','Nimeoa, nina watoto','Ninasaidia familia','Kwa mwaka, utakuwa na'],
+zgh:['ⵎⴰⵜⵜⴰ ⵍⵃⴰⵍⴰ ⵏⵏⴽ?','ⵓⵔ ⵛⴽⵉⵖ, ⴷⴷⵔⵖ ⴷ ⵉⵎⴰⵔⴰⵡⵏ','ⵓⵔ ⵛⴽⵉⵖ, ⴽⵔⵉⵖ ⵉⵅⴼ ⵉⵏⵓ','ⵛⴽⵉⵖ, ⵓⵔ ⵍⵍⵉⵏ ⵉⵔⴰⵡⵏ','ⵛⴽⵉⵖ, ⵍⵍⴰⵏ ⵉⵔⴰⵡⵏ','ⵏⴽⴽ ⴰⵢⴷ ⵉⵀⴰⵣⵣⵏ ⵜⵡⵊⴰ','ⴳ ⵓⵙⴳⴳⵯⴰⵙ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎ']
+};
+const HIST={
+ar:['📅 سجل الشهور','التاريخ','المصاريف','بقى ليك','تحسنتي على الشهر اللي فات بـ','تراجعتي على الشهر اللي فات بـ','ما تبدل والو على الشهر اللي فات','أحسن شهر:','مسح السجل','تمسح السجل كامل؟'],
+fr:['📅 Historique des mois','Date','Dépenses','Il te reste','Mieux que le mois dernier de','Moins bien que le mois dernier de','Aucun changement','Meilleur mois :','Effacer','Tout effacer ?'],
+en:['📅 Monthly history','Date','Expenses','Left','Better than last month by','Worse than last month by','No change','Best month:','Delete history','Delete all?'],
+pt:['📅 Histórico dos meses','Data','Despesas','Sobrou','Melhor que o mês passado em','Pior que o mês passado em','Sem mudança','Melhor mês:','Apagar','Apagar tudo?'],
+es:['📅 Historial de meses','Fecha','Gastos','Te quedó','Mejor que el mes pasado en','Peor que el mes pasado en','Sin cambio','Mejor mes:','Borrar','¿Borrar todo?'],
+sw:['📅 Historia ya miezi','Tarehe','Gharama','Kilichobaki','Bora kuliko mwezi uliopita kwa','Chini kuliko mwezi uliopita kwa','Hakuna mabadiliko','Mwezi bora:','Futa','Futa yote?'],
+zgh:['📅 ⴰⵎⵣⵔⵓⵢ ⵏ ⵉⵢⵢⵓⵔⵏ','ⴰⵎⵣⵔⵓⵢ','ⵉⵙⵔⴰⴼⵏ','ⵉⵇⵇⵉⵎ ⴰⴽ','ⵜⵃⵙⵙⵏⴷ ⵙ','ⵜⵔⴰⵊⵄⴷ ⵙ','ⵓⵔ ⵉⴱⴷⴷⵍ ⵡⴰⵍⵓ','ⴰⵢⵢⵓⵔ ⴰⴼⵓⵍⴽⵉ:','ⴽⴽⵙ','ⴽⴽⵙ ⴽⵓⵍⵍⵓ?']
+};
+const REMIND={
+ar:['⏰ منبه نهار الصالير','نهار الصالير في الشهر','ساعة التنبيه','فعل المنبه','جرب التنبيه','المنبه مفعل: نهار ','وصل نهار الصالير 💰 قيد مصاريفك وشوف ش
