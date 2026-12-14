@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حاسبة الصالير والربح الصافي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="6fe991f9-214d-440a-bf77-693c265f631f.jpeg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حسابات الصالير">
+<meta name="theme-color" content="#0a1f3d">
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:linear-gradient(160deg,#eef1f6,#f7f1e3);margin:0;padding:16px;min-height:100vh}
@@ -300,7 +305,7 @@ function shareWA(){
 if(!last)return;
 let t=T[L];
 let txt=t.msg+'\n'+t.totaldep+' : '+last.dep.toFixed(2)+' '+CUR+'\n'+t.reste+' : '+last.reste.toFixed(2)+' '+CUR;
-txt+='\nhttps://ezkikd-lgtm.github.io/hisabat-magrib/';
+txt+='\nhttps://hisabat-salirek.github.io/hisabat-salirek/';
 window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
 function reminderText(){
