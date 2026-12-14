@@ -1,0 +1,16 @@
+{
+  "name": "حسابات الصالير",
+  "short_name": "حسابات الصالير",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a1128",
+  "theme_color": "#0a1128",
+  "icons": [
+    {
+      "src": "6fe991f9-214d-440a-bf77-693c265f631f.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
