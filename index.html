@@ -24,10 +24,9 @@ h2:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#c9a227,t
 label{font-weight:bold;font-size:14px;color:#26324a}
 input,select{width:100%;padding:14px;font-size:17px;margin:6px 0 14px;border:1.5px solid #d9dee8;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(8,25,55,.05)}
 input:focus,select:focus{outline:none;border-color:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.18)}
-.check{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
-.check input{width:22px;height:22px;margin:0;box-shadow:none}
-button{width:100%;padding:16px;font-size:18px;font-weight:bold;background:linear-gradient(150deg,#122f57,#0a1f3d);color:#fff;border:1.5px solid #c9a227;border-radius:999px;box-shadow:0 10px 24px rgba(8,25,55,.35)}
+button{width:100%;padding:16px;font-size:18px;font-weight:bold;background:linear-gradient(150deg,#122f57,#0a1f3d);color:#fff;border:1.5px solid #c9a227;border-radius:999px;box-shadow:0 10px 24px rgba(8,25,55,.35);margin-bottom:10px}
 button:active{transform:scale(.99)}
+.white{background:#fff;color:#0a1f3d;box-shadow:none}
 #r{margin-top:20px;font-size:16px;line-height:1.9;background:linear-gradient(150deg,#0a1f3d,#122f57);color:#fff;border:1.5px solid #c9a227;border-radius:18px;padding:10px 18px}
 #r:empty{display:none}
 .reste{font-size:24px;font-weight:bold;color:#e8cf8a}
@@ -39,11 +38,20 @@ th,td{border:1px solid #e7dcc0;padding:8px 4px;text-align:center}
 th{background:#0a1f3d;color:#e8cf8a}
 #history{margin-top:20px}
 .gold{background:linear-gradient(150deg,#e6b800,#b8860b);color:#0a1f3d;border-color:#8a6508}
-.premium{margin-top:22px;border:2px solid #c9a227;border-radius:18px;padding:16px;background:linear-gradient(160deg,#fffaf0,#fff);text-align:center;line-height:1.8}
+.green{background:linear-gradient(150deg,#128c4a,#1eb856);color:#fff;border-color:#25d366}
+.premium{margin-top:22px;border:2px solid #c9a227;border-radius:18px;padding:16px;background:linear-gradient(160deg,#fffaf0,#fff);line-height:1.8}
 .goalres{margin-top:12px;background:#eaf7ef;border-radius:14px;padding:12px;line-height:1.9}
 .goalres:empty{display:none}
 .tip{background:rgba(255,255,255,.12);border:1px solid #c9a227;border-radius:12px;padding:8px 12px;margin:10px 0;line-height:1.7;font-size:15px}
 #t_opt{text-align:center;color:#8a6508;background:#fff8e1;border:1px solid #e7dcc0;border-radius:12px;padding:10px;font-size:14px;margin:14px 0 4px}
+.blur{filter:blur(8px)}
+canvas{width:100%;background:#fff;border:1px solid #e7dcc0;border-radius:14px}
+ul{padding-inline-start:20px}
+.oldprice{text-align:center;margin:0 0 8px}
+.oldprice s{color:#999;font-size:20px}
+.discount{background:#d33;color:#fff;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:bold}
+.paynote{text-align:center;font-size:13px;color:#666;margin:0 0 10px}
+@media print{button,#lang{display:none}}
 </style>
 </head>
 <body>
@@ -66,7 +74,6 @@ th{background:#0a1f3d;color:#e8cf8a}
 <p id="t_opt"></p>
 <label id="t_brut"></label><input id="brut" type="number">
 <label id="t_autre"></label><input id="revenu2" type="number">
-<div id="w_marie" class="check"><input id="marie" type="checkbox"><label id="t_marie" for="marie"></label></div>
 <div id="w_enfants"><label id="t_enfants"></label><input id="enfants" type="number"></div>
 <div id="w_mutuelle"><label id="t_mutuelle"></label><input id="mutuelle" type="number"></div>
 <h2 id="t_dep"></h2>
@@ -86,26 +93,74 @@ th{background:#0a1f3d;color:#e8cf8a}
 <label id="t_goalname"></label><select id="goalname"></select>
 <label id="t_goalamount"></label><input id="goalamount" type="number">
 <label id="t_goalmonths"></label><input id="goalmonths" type="number">
-<button type="button" id="t_goalcalc" onclick="calcGoal()" style="background:#fff;color:#0a1f3d;box-shadow:none"></button>
+<button type="button" id="t_goalcalc" class="white" onclick="calcGoal()"></button>
 <div id="goalr" class="goalres"></div>
 <h2 id="t_remind"></h2>
 <label id="t_payday"></label><input id="payday" type="number" min="1" max="31" placeholder="28">
 <label id="t_paytime"></label><input id="paytime" type="time" value="09:00">
-<button type="button" id="t_enable" onclick="enableReminder()" style="margin-bottom:10px"></button>
-<button type="button" id="t_test" onclick="testReminder()" style="background:#fff;color:#0a1f3d;box-shadow:none;margin-bottom:14px"></button>
+<button type="button" id="t_enable" onclick="enableReminder()"></button>
+<button type="button" id="t_test" class="white" onclick="testReminder()"></button>
 <div id="remindMsg" style="font-size:14px;color:#0a7d42;margin-bottom:14px"></div>
 <button id="t_calc" onclick="calc()"></button>
 <div id="r"></div>
 <button id="share" onclick="shareWA()"></button>
 <div id="history"></div>
+
 <div class="premium">
-<h2 id="t_premium" style="justify-content:center"></h2>
-<p id="t_premiumdesc"></p>
-<button type="button" class="gold" id="t_premiumbtn" onclick="premium()"></button>
-<div id="premiumr" class="goalres"></div>
+<h2 style="justify-content:center">👑 النسخة الكاملة</h2>
+<div id="proLock">
+<p>رسم بياني للشهور، أهداف بلا حدود، محاكاة زيادة الصالير، خطة تسديد الكريدي، تقسيم 50/30/20، واش تقدر تشريها، المصاريف الموسمية، حساب الزكاة، القفل السري، الملخص السنوي، تقرير PDF، ونسخة احتياطية.</p>
+<p class="oldprice"><s>80 درهم</s> <span class="discount">تخفيض -50%</span></p>
+<button type="button" class="green" onclick="buyWA()">💬 خلص في واتساب بـ40 درهم</button>
+<p class="paynote">الخلاص بـ Cash Plus: 40 درهم + 5 دراهم رسوم الإرسال</p>
+<button type="button" class="gold" onclick="buyBank()">🏦 خلص بالبنك بـ50 درهم</button>
+<p class="paynote">تحويل بنكي: 50 درهم، صيفط لينا في واتساب ونعطيوك الـ RIB</p>
+<label>عندك كود التفعيل؟ دخلو هنا</label>
+<input id="procode" type="text" placeholder="SALIREK49">
+<button type="button" onclick="unlock()">🔓 فعل النسخة الكاملة</button>
+<div id="pror" class="goalres"></div>
 </div>
+<div id="proArea" style="display:none">
+<p class="pos">✅ النسخة الكاملة مفعلة، مرحبا بيك</p>
+<h2>📊 رسم بياني للشهور</h2>
+<canvas id="chart" width="400" height="180"></canvas>
+<h2>🎯 أهداف بلا حدود</h2>
+<input id="pg_name" type="text" placeholder="اسم الهدف: طوموبيل">
+<input id="pg_amount" type="number" placeholder="المبلغ">
+<input id="pg_months" type="number" placeholder="عدد الشهور">
+<button type="button" class="white" onclick="addGoal()">زيد هاد الهدف</button>
+<div id="pg_list" class="goalres"></div>
+<h2>📈 محاكاة زيادة الصالير</h2>
+<input id="p_raise" type="number" placeholder="الزيادة في الشهر: 1000">
+<h2>💳 خطة تسديد الكريدي</h2>
+<input id="p_debt" type="number" placeholder="شحال بقى عليك من الكريدي">
+<input id="p_debtpay" type="number" placeholder="شحال كتخلص كل شهر">
+<input id="p_debtextra" type="number" placeholder="شحال تقدر تزيد كل شهر">
+<h2>🛍️ واش تقدر تشريها؟</h2>
+<input id="p_buy" type="number" placeholder="ثمن الحاجة اللي بغيتي">
+<h2>🌙 المصاريف الموسمية</h2>
+<input id="p_season" type="number" placeholder="رمضان + العيد + الدخول المدرسي في العام">
+<h2>🕌 حساب الزكاة</h2>
+<input id="p_money" type="number" placeholder="الفلوس اللي عندك مجموعين">
+<input id="p_gold" type="number" placeholder="ثمن غرام الذهب اليوم: 800">
+<button type="button" class="gold" onclick="proCalc()">احسب كلشي</button>
+<div id="proOut" class="goalres"></div>
+<h2>🔐 القفل السري وإخفاء الأرقام</h2>
+<input id="p_pin" type="password" inputmode="numeric" placeholder="رمز سري من 4 أرقام">
+<button type="button" class="white" onclick="setPin()">حفظ الرمز السري</button>
+<button type="button" class="white" onclick="toggleHide()">👁️ إخفاء / إظهار الأرقام</button>
+<h2>📄 التقرير والنسخة الاحتياطية</h2>
+<button type="button" class="white" onclick="window.print()">حفظ تقرير PDF</button>
+<button type="button" class="white" onclick="exportData()">تحميل نسخة احتياطية</button>
+<label>استرجاع نسخة احتياطية</label>
+<input id="importFile" type="file" accept=".json" onchange="importData(event)">
+</div>
+</div>
+
 </div></div></div>
 <script>
+const WHATSAPP_NUMBER='212720730509';
+const PRO_CODE='SALIREK49';
 let L='ar',last=null,CUR='MAD';
 const COUNTRIES=[
 ['MA','🇲🇦 Morocco','MAD','ar'],['DZ','🇩🇿 Algeria','DZD','ar'],['TN','🇹🇳 Tunisia','TND','ar'],
@@ -117,12 +172,7 @@ const COUNTRIES=[
 ['AO','🇦🇴 Angola','AOA','pt'],['MZ','🇲🇿 Mozambique','MZN','pt']];
 const DEP=['loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep'];
 const IDS=['brut','revenu2','enfants','mutuelle'].concat(DEP);
-const HIDE={
-single_home:['marie','enfants','loyer','factures','ecole','poche'],
-single_rent:['marie','enfants','ecole','poche'],
-married_no:['enfants','ecole','poche'],
-married_kids:[],
-family:['marie','enfants','ecole','poche']};
+const HIDE={single_home:['enfants','loyer','factures','ecole','poche'],single_rent:['enfants','ecole','poche'],married_no:['enfants','ecole','poche'],married_kids:[],family:['enfants','ecole','poche']};
 const PROF={
 ar:['شنو هي الحالة ديالك؟','أعزب وساكن مع الوالدين','أعزب وكاري بوحدي','متزوج بلا وليدات','متزوج وعندي وليدات','أنا اللي هاز العائلة','في العام غادي يجمع ليك'],
 fr:['Quelle est ta situation ?','Célibataire chez les parents','Célibataire, je loue seul','Marié sans enfants','Marié avec enfants','Je soutiens la famille','En un an, tu auras'],
@@ -133,20 +183,20 @@ sw:['Hali yako ni ipi?','Sijaoa, naishi na wazazi','Sijaoa, napanga peke yangu',
 zgh:['ⵎⴰⵜⵜⴰ ⵍⵃⴰⵍⴰ ⵏⵏⴽ?','ⵓⵔ ⵛⴽⵉⵖ, ⴷⴷⵔⵖ ⴷ ⵉⵎⴰⵔⴰⵡⵏ','ⵓⵔ ⵛⴽⵉⵖ, ⴽⵔⵉⵖ ⵉⵅⴼ ⵉⵏⵓ','ⵛⴽⵉⵖ, ⵓⵔ ⵍⵍⵉⵏ ⵉⵔⴰⵡⵏ','ⵛⴽⵉⵖ, ⵍⵍⴰⵏ ⵉⵔⴰⵡⵏ','ⵏⴽⴽ ⴰⵢⴷ ⵉⵀⴰⵣⵣⵏ ⵜⵡⵊⴰ','ⴳ ⵓⵙⴳⴳⵯⴰⵙ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎ']};
 const AUTRE={
 ar:{single:'إلا عندك دخل آخر من غير الصالير: خدمة زايدة، تجارة، كراء...',married:'إلا عندك دخل آخر أو مراتك كتعاونك / راجلك كيعاونك'},
-fr:{single:'Autre revenu chaque mois (laisse vide si tu n\'en as pas)',married:'Autre revenu ou aide de ton conjoint chaque mois'},
-en:{single:'Other income every month (leave empty if none)',married:'Other income or spouse contribution every month'},
-pt:{single:'Outro rendimento cada mês (deixa vazio se não tiveres)',married:'Outro rendimento ou ajuda do cônjuge cada mês'},
-es:{single:'Otro ingreso cada mes (déjalo vacío si no tienes)',married:'Otro ingreso o ayuda de tu pareja cada mes'},
-sw:{single:'Kipato kingine kila mwezi (acha wazi kama huna)',married:'Kipato kingine au msaada wa mwenza kila mwezi'},
+fr:{single:'Autre revenu chaque mois',married:'Autre revenu ou aide de ton conjoint chaque mois'},
+en:{single:'Other income every month',married:'Other income or spouse contribution every month'},
+pt:{single:'Outro rendimento cada mês',married:'Outro rendimento ou ajuda do cônjuge cada mês'},
+es:{single:'Otro ingreso cada mes',married:'Otro ingreso o ayuda de tu pareja cada mes'},
+sw:{single:'Kipato kingine kila mwezi',married:'Kipato kingine au msaada wa mwenza kila mwezi'},
 zgh:{single:'ⴰⴷⵅⵍ ⵢⴰⴹⵏ ⴽⵓ ⴰⵢⵢⵓⵔ',married:'ⴰⴷⵅⵍ ⵢⴰⴹⵏ ⵏⵖ ⵜⴰⵡⵙⵙⴰ ⵏ ⵓⵎⵢⴰⵡⴰⵙ'}};
 const NEW={
-ar:{goal:'🎯 هدف التوفير',goalname:'شنو بغيتي تجمع ليه؟',goals:['الزواج','طوموبيل','دار','مشروع','حاجة أخرى'],goalamount:'شحال خاصك تجمع؟',goalmonths:'في شحال من شهر؟',goalcalc:'احسب الهدف',goalres:'باش تجمع',goalfor:'لـ',goalin:'في',goalmonth:'شهر، خاصك تخبي',goalper:'كل شهر',goalerr:'دخل المبلغ وعدد الشهور',premium:'👑 النسخة الكاملة',premiumdesc:'رسم بياني للشهور، أهداف بلا حدود، محاكاة زيادة الصالير، خطة تسديد القروض، تصدير PDF، وبلا إعلانات.',premiumbtn:'بغيت النسخة الكاملة بـ29 درهم مرة وحدة',premiumres:'النسخة الكاملة قريبة تخرج بـ29 درهم مرة وحدة. بغيتي تكون من الأوائل؟ صيفط لينا في واتساب: بغيت النسخة الكاملة',tiprent:'⚠️ الكراء كياكل ليك كتر من 35% من دخلك، هادا بزاف.',tipdebt:'⚠️ الكريدي ثقيل عليك، كتر من 30% من دخلك.',tipsave:'💡 بقى ليك فائض، جرب تخبي غير 10% منو كل شهر.',tipfood:'⚠️ التقدية والماكلة كتاكل ليك كتر من 35% من دخلك.'},
-fr:{goal:'🎯 Objectif d\'épargne',goalname:'Pour quoi épargnes-tu ?',goals:['Mariage','Voiture','Maison','Projet','Autre'],goalamount:'Combien veux-tu réunir ?',goalmonths:'En combien de mois ?',goalcalc:'Calculer l\'objectif',goalres:'Pour réunir',goalfor:'pour',goalin:'en',goalmonth:'mois, mets de côté',goalper:'chaque mois',goalerr:'Entre le montant et les mois',premium:'👑 Version complète',premiumdesc:'Graphique des mois, objectifs illimités, simulation d\'augmentation, plan de remboursement, PDF, sans publicités.',premiumbtn:'Je veux la version complète',premiumres:'La version complète arrive bientôt. Écris-nous sur WhatsApp : je veux la version complète',tiprent:'⚠️ Le loyer dépasse 35% de ton revenu.',tipdebt:'⚠️ Les crédits dépassent 30% de ton revenu.',tipsave:'💡 Il te reste un surplus, épargne-en 10%.',tipfood:'⚠️ La nourriture dépasse 35% de ton revenu.'},
-en:{goal:'🎯 Savings goal',goalname:'What are you saving for?',goals:['Wedding','Car','House','Project','Other'],goalamount:'How much do you need?',goalmonths:'In how many months?',goalcalc:'Calculate goal',goalres:'To save',goalfor:'for',goalin:'in',goalmonth:'months, put aside',goalper:'every month',goalerr:'Enter amount and months',premium:'👑 Full version',premiumdesc:'Monthly chart, unlimited goals, salary increase simulation, debt plan, PDF export, no ads.',premiumbtn:'I want the full version',premiumres:'The full version is coming soon. Message us on WhatsApp: I want the full version',tiprent:'⚠️ Rent is over 35% of your income.',tipdebt:'⚠️ Loans are over 30% of your income.',tipsave:'💡 You have a surplus, save 10% of it.',tipfood:'⚠️ Food is over 35% of your income.'},
-pt:{goal:'🎯 Objetivo de poupança',goalname:'Para que estás a poupar?',goals:['Casamento','Carro','Casa','Projeto','Outro'],goalamount:'Quanto precisas?',goalmonths:'Em quantos meses?',goalcalc:'Calcular objetivo',goalres:'Para juntar',goalfor:'para',goalin:'em',goalmonth:'meses, guarda',goalper:'cada mês',goalerr:'Insere o valor e os meses',premium:'👑 Versão completa',premiumdesc:'Gráfico dos meses, objetivos ilimitados, simulação de aumento, plano de dívidas, PDF, sem anúncios.',premiumbtn:'Quero a versão completa',premiumres:'A versão completa chega em breve. Fala connosco no WhatsApp.',tiprent:'⚠️ A renda passa 35% do rendimento.',tipdebt:'⚠️ Os créditos passam 30% do rendimento.',tipsave:'💡 Sobrou-te dinheiro, guarda 10%.',tipfood:'⚠️ A comida passa 35% do rendimento.'},
-es:{goal:'🎯 Objetivo de ahorro',goalname:'¿Para qué ahorras?',goals:['Boda','Coche','Casa','Proyecto','Otro'],goalamount:'¿Cuánto necesitas?',goalmonths:'¿En cuántos meses?',goalcalc:'Calcular objetivo',goalres:'Para reunir',goalfor:'para',goalin:'en',goalmonth:'meses, guarda',goalper:'cada mes',goalerr:'Introduce importe y meses',premium:'👑 Versión completa',premiumdesc:'Gráfico de meses, objetivos ilimitados, simulación de subida, plan de deudas, PDF, sin anuncios.',premiumbtn:'Quiero la versión completa',premiumres:'La versión completa llega pronto. Escríbenos por WhatsApp.',tiprent:'⚠️ El alquiler supera el 35% de tu ingreso.',tipdebt:'⚠️ Los préstamos superan el 30% de tu ingreso.',tipsave:'💡 Te sobra dinero, ahorra el 10%.',tipfood:'⚠️ La comida supera el 35% de tu ingreso.'},
-sw:{goal:'🎯 Lengo la akiba',goalname:'Unaweka akiba kwa ajili gani?',goals:['Harusi','Gari','Nyumba','Mradi','Nyingine'],goalamount:'Unahitaji kiasi gani?',goalmonths:'Kwa miezi mingapi?',goalcalc:'Kokotoa lengo',goalres:'Kukusanya',goalfor:'kwa',goalin:'kwa',goalmonth:'miezi, weka',goalper:'kila mwezi',goalerr:'Weka kiasi na miezi',premium:'👑 Toleo kamili',premiumdesc:'Grafu ya miezi, malengo bila kikomo, kuiga ongezeko la mshahara, mpango wa madeni, PDF, bila matangazo.',premiumbtn:'Nataka toleo kamili',premiumres:'Toleo kamili linakuja hivi karibuni. Tuandikie WhatsApp.',tiprent:'⚠️ Kodi inapita 35% ya kipato chako.',tipdebt:'⚠️ Mikopo inapita 30% ya kipato chako.',tipsave:'💡 Umebakiwa na ziada, weka 10%.',tipfood:'⚠️ Chakula kinapita 35% ya kipato chako.'},
-zgh:{goal:'🎯 ⴰⵀⴷⴰⴼ ⵏ ⵓⵙⵏⵊⵎ',goalname:'ⵎⴰⵏⵉⴽ ⵜⵔⵉⴷ ⴰⴷ ⵜⵊⵎⵄⴷ?',goals:['ⴰⵣⵡⴰⵊ','ⵜⴰⵎⵓⴱⵉⵍ','ⵜⴰⴷⴷⴰⵔⵜ','ⴰⵎⵙⵏⴼⴰⵔ','ⵜⴰⵖⴰⵡⵙⴰ ⵢⴰⴹⵏ'],goalamount:'ⵎⵏⵛⴽ ⵜⵔⵉⴷ?',goalmonths:'ⴳ ⵎⵏⵛⴽ ⵏ ⵉⵢⵢⵓⵔⵏ?',goalcalc:'ⵙⵉⴹⵏ ⴰⵀⴷⴰⴼ',goalres:'ⴰⴷ ⵜⵊⵎⵄⴷ',goalfor:'ⵉ',goalin:'ⴳ',goalmonth:'ⵉⵢⵢⵓⵔⵏ, ⵅⴱⴱⵉ',goalper:'ⴽⵓ ⴰⵢⵢⵓⵔ',goalerr:'ⵙⵙⴽⵛⵎ ⴰⵎⵓⵏⵜ ⴷ ⵉⵢⵢⵓⵔⵏ',premium:'👑 ⵜⴰⵏⵙⵙⴰ ⵜⴰⴽⵎⵎⴰⵍⵜ',premiumdesc:'ⴰⵔⵙⵎ ⵏ ⵉⵢⵢⵓⵔⵏ, ⵉⵀⴷⴰⴼⵏ, PDF, ⴱⵍⴰ ⵉⵛⵀⴰⵔⵏ.',premiumbtn:'ⵔⵉⵖ ⵜⴰⵏⵙⵙⴰ ⵜⴰⴽⵎⵎⴰⵍⵜ',premiumres:'ⵜⴰⵏⵙⵙⴰ ⵜⴰⴽⵎⵎⴰⵍⵜ ⵔⴰⴷ ⵜⴼⴼⵖ ⵇⵔⵉⴱ. ⵙⵙⵉⴼⴹ ⴰⵖ ⴳ ⵡⴰⵜⵙⴰⴱ.',tiprent:'⚠️ ⴰⴽⵔⴰⵢ ⵉⵓⴳⴳⴰⵔ 35% ⵏ ⵓⴷⵅⵍ.',tipdebt:'⚠️ ⵉⵔⴹⴰⵍⵏ ⵓⴳⴳⴰⵔⵏ 30% ⵏ ⵓⴷⵅⵍ.',tipsave:'💡 ⵉⵇⵇⵉⵎ ⴰⴽ ⵓⵣⴰⵢⴷ, ⵅⴱⴱⵉ 10%.',tipfood:'⚠️ ⵓⵛⵛⵉ ⵉⵓⴳⴳⴰⵔ 35% ⵏ ⵓⴷⵅⵍ.'}};
+ar:{goal:'🎯 هدف التوفير',goalname:'شنو بغيتي تجمع ليه؟',goals:['الزواج','طوموبيل','دار','مشروع','حاجة أخرى'],goalamount:'شحال خاصك تجمع؟',goalmonths:'في شحال من شهر؟',goalcalc:'احسب الهدف',goalres:'باش تجمع',goalfor:'لـ',goalin:'في',goalmonth:'شهر، خاصك تخبي',goalper:'كل شهر',goalerr:'دخل المبلغ وعدد الشهور',tiprent:'⚠️ الكراء كياكل ليك كتر من 35% من دخلك، هادا بزاف.',tipdebt:'⚠️ الكريدي ثقيل عليك، كتر من 30% من دخلك.',tipsave:'💡 بقى ليك فائض، جرب تخبي غير 10% منو كل شهر.',tipfood:'⚠️ التقدية والماكلة كتاكل ليك كتر من 35% من دخلك.'},
+fr:{goal:'🎯 Objectif d\'épargne',goalname:'Pour quoi épargnes-tu ?',goals:['Mariage','Voiture','Maison','Projet','Autre'],goalamount:'Combien veux-tu réunir ?',goalmonths:'En combien de mois ?',goalcalc:'Calculer l\'objectif',goalres:'Pour réunir',goalfor:'pour',goalin:'en',goalmonth:'mois, mets de côté',goalper:'chaque mois',goalerr:'Entre le montant et les mois',tiprent:'⚠️ Le loyer dépasse 35% de ton revenu.',tipdebt:'⚠️ Les crédits dépassent 30% de ton revenu.',tipsave:'💡 Il te reste un surplus, épargne-en 10%.',tipfood:'⚠️ La nourriture dépasse 35% de ton revenu.'},
+en:{goal:'🎯 Savings goal',goalname:'What are you saving for?',goals:['Wedding','Car','House','Project','Other'],goalamount:'How much do you need?',goalmonths:'In how many months?',goalcalc:'Calculate goal',goalres:'To save',goalfor:'for',goalin:'in',goalmonth:'months, put aside',goalper:'every month',goalerr:'Enter amount and months',tiprent:'⚠️ Rent is over 35% of your income.',tipdebt:'⚠️ Loans are over 30% of your income.',tipsave:'💡 You have a surplus, save 10% of it.',tipfood:'⚠️ Food is over 35% of your income.'},
+pt:{goal:'🎯 Objetivo de poupança',goalname:'Para que estás a poupar?',goals:['Casamento','Carro','Casa','Projeto','Outro'],goalamount:'Quanto precisas?',goalmonths:'Em quantos meses?',goalcalc:'Calcular objetivo',goalres:'Para juntar',goalfor:'para',goalin:'em',goalmonth:'meses, guarda',goalper:'cada mês',goalerr:'Insere o valor e os meses',tiprent:'⚠️ A renda passa 35% do rendimento.',tipdebt:'⚠️ Os créditos passam 30% do rendimento.',tipsave:'💡 Sobrou-te dinheiro, guarda 10%.',tipfood:'⚠️ A comida passa 35% do rendimento.'},
+es:{goal:'🎯 Objetivo de ahorro',goalname:'¿Para qué ahorras?',goals:['Boda','Coche','Casa','Proyecto','Otro'],goalamount:'¿Cuánto necesitas?',goalmonths:'¿En cuántos meses?',goalcalc:'Calcular objetivo',goalres:'Para reunir',goalfor:'para',goalin:'en',goalmonth:'meses, guarda',goalper:'cada mes',goalerr:'Introduce importe y meses',tiprent:'⚠️ El alquiler supera el 35% de tu ingreso.',tipdebt:'⚠️ Los préstamos superan el 30% de tu ingreso.',tipsave:'💡 Te sobra dinero, ahorra el 10%.',tipfood:'⚠️ La comida supera el 35% de tu ingreso.'},
+sw:{goal:'🎯 Lengo la akiba',goalname:'Unaweka akiba kwa ajili gani?',goals:['Harusi','Gari','Nyumba','Mradi','Nyingine'],goalamount:'Unahitaji kiasi gani?',goalmonths:'Kwa miezi mingapi?',goalcalc:'Kokotoa lengo',goalres:'Kukusanya',goalfor:'kwa',goalin:'kwa',goalmonth:'miezi, weka',goalper:'kila mwezi',goalerr:'Weka kiasi na miezi',tiprent:'⚠️ Kodi inapita 35% ya kipato chako.',tipdebt:'⚠️ Mikopo inapita 30% ya kipato chako.',tipsave:'💡 Umebakiwa na ziada, weka 10%.',tipfood:'⚠️ Chakula kinapita 35% ya kipato chako.'},
+zgh:{goal:'🎯 ⴰⵀⴷⴰⴼ ⵏ ⵓⵙⵏⵊⵎ',goalname:'ⵎⴰⵏⵉⴽ ⵜⵔⵉⴷ ⴰⴷ ⵜⵊⵎⵄⴷ?',goals:['ⴰⵣⵡⴰⵊ','ⵜⴰⵎⵓⴱⵉⵍ','ⵜⴰⴷⴷⴰⵔⵜ','ⴰⵎⵙⵏⴼⴰⵔ','ⵜⴰⵖⴰⵡⵙⴰ ⵢⴰⴹⵏ'],goalamount:'ⵎⵏⵛⴽ ⵜⵔⵉⴷ?',goalmonths:'ⴳ ⵎⵏⵛⴽ ⵏ ⵉⵢⵢⵓⵔⵏ?',goalcalc:'ⵙⵉⴹⵏ ⴰⵀⴷⴰⴼ',goalres:'ⴰⴷ ⵜⵊⵎⵄⴷ',goalfor:'ⵉ',goalin:'ⴳ',goalmonth:'ⵉⵢⵢⵓⵔⵏ, ⵅⴱⴱⵉ',goalper:'ⴽⵓ ⴰⵢⵢⵓⵔ',goalerr:'ⵙⵙⴽⵛⵎ ⴰⵎⵓⵏⵜ ⴷ ⵉⵢⵢⵓⵔⵏ',tiprent:'⚠️ ⴰⴽⵔⴰⵢ ⵉⵓⴳⴳⴰⵔ 35% ⵏ ⵓⴷⵅⵍ.',tipdebt:'⚠️ ⵉⵔⴹⴰⵍⵏ ⵓⴳⴳⴰⵔⵏ 30% ⵏ ⵓⴷⵅⵍ.',tipsave:'💡 ⵉⵇⵇⵉⵎ ⴰⴽ ⵓⵣⴰⵢⴷ, ⵅⴱⴱⵉ 10%.',tipfood:'⚠️ ⵓⵛⵛⵉ ⵉⵓⴳⴳⴰⵔ 35% ⵏ ⵓⴷⵅⵍ.'}};
 const HIST={
 ar:['📅 سجل الشهور','التاريخ','المصاريف','بقى ليك','تحسنتي على الشهر اللي فات بـ','تراجعتي على الشهر اللي فات بـ','ما تبدل والو على الشهر اللي فات','أحسن شهر:','مسح السجل','تمسح السجل كامل؟'],
 fr:['📅 Historique des mois','Date','Dépenses','Il te reste','Mieux que le mois dernier de','Moins bien que le mois dernier de','Aucun changement','Meilleur mois :','Effacer','Tout effacer ?'],
@@ -157,135 +207,75 @@ sw:['📅 Historia ya miezi','Tarehe','Gharama','Kilichobaki','Bora kuliko mwezi
 zgh:['📅 ⴰⵎⵣⵔⵓⵢ ⵏ ⵉⵢⵢⵓⵔⵏ','ⴰⵎⵣⵔⵓⵢ','ⵉⵙⵔⴰⴼⵏ','ⵉⵇⵇⵉⵎ ⴰⴽ','ⵜⵃⵙⵙⵏⴷ ⵙ','ⵜⵔⴰⵊⵄⴷ ⵙ','ⵓⵔ ⵉⴱⴷⴷⵍ ⵡⴰⵍⵓ','ⴰⵢⵢⵓⵔ ⴰⴼⵓⵍⴽⵉ:','ⴽⴽⵙ','ⴽⴽⵙ ⴽⵓⵍⵍⵓ?']};
 const REMIND={
 ar:['⏰ منبه نهار الصالير','نهار الصالير في الشهر','ساعة التنبيه','فعل المنبه','جرب التنبيه','المنبه مفعل: نهار ','وصل نهار الصالير 💰 قيد مصاريفك وشوف شحال غادي يبقى ليك','دخل نهار الصالير، بين 1 و 31','دخل الصالير لي كتشدو كل شهر أولا'],
-fr:['⏰ Rappel du jour de paie','Jour de paie dans le mois','Heure du rappel','Activer le rappel','Tester le rappel','Rappel activé : le ','C\'est le jour de paie 💰 Note tes dépenses et vois ce qu\'il te restera','Entre le jour de paie, entre 1 et 31','Entre d\'abord ton salaire mensuel'],
-en:['⏰ Payday reminder','Payday of the month','Reminder time','Enable reminder','Test reminder','Reminder on: day ','It is payday 💰 Enter your expenses and see what is left','Enter payday, between 1 and 31','Enter your monthly salary first'],
-pt:['⏰ Lembrete do dia de pagamento','Dia de pagamento do mês','Hora do lembrete','Ativar lembrete','Testar lembrete','Lembrete ativado: dia ','É dia de pagamento 💰 Regista as despesas e vê o que sobra','Insere o dia de pagamento, entre 1 e 31','Insere primeiro o teu salário mensal'],
-es:['⏰ Recordatorio del día de pago','Día de pago del mes','Hora del recordatorio','Activar recordatorio','Probar recordatorio','Recordatorio activado: día ','Es día de pago 💰 Anota tus gastos y mira lo que te queda','Introduce el día de pago, entre 1 y 31','Introduce primero tu salario mensual'],
-sw:['⏰ Kikumbusho cha siku ya mshahara','Siku ya mshahara kwa mwezi','Saa ya kikumbusho','Washa kikumbusho','Jaribu kikumbusho','Kikumbusho kimewashwa: siku ','Ni siku ya mshahara 💰 Andika gharama zako uone kilichobaki','Weka siku ya mshahara, kati ya 1 na 31','Weka kwanza mshahara wako wa mwezi'],
+fr:['⏰ Rappel du jour de paie','Jour de paie dans le mois','Heure du rappel','Activer le rappel','Tester le rappel','Rappel activé : le ','C\'est le jour de paie 💰 Note tes dépenses','Entre le jour de paie, entre 1 et 31','Entre d\'abord ton salaire mensuel'],
+en:['⏰ Payday reminder','Payday of the month','Reminder time','Enable reminder','Test reminder','Reminder on: day ','It is payday 💰 Enter your expenses','Enter payday, between 1 and 31','Enter your monthly salary first'],
+pt:['⏰ Lembrete do dia de pagamento','Dia de pagamento do mês','Hora do lembrete','Ativar lembrete','Testar lembrete','Lembrete ativado: dia ','É dia de pagamento 💰 Regista as despesas','Insere o dia de pagamento, entre 1 e 31','Insere primeiro o teu salário mensal'],
+es:['⏰ Recordatorio del día de pago','Día de pago del mes','Hora del recordatorio','Activar recordatorio','Probar recordatorio','Recordatorio activado: día ','Es día de pago 💰 Anota tus gastos','Introduce el día de pago, entre 1 y 31','Introduce primero tu salario mensual'],
+sw:['⏰ Kikumbusho cha siku ya mshahara','Siku ya mshahara kwa mwezi','Saa ya kikumbusho','Washa kikumbusho','Jaribu kikumbusho','Kikumbusho kimewashwa: siku ','Ni siku ya mshahara 💰 Andika gharama zako','Weka siku ya mshahara, kati ya 1 na 31','Weka kwanza mshahara wako wa mwezi'],
 zgh:['⏰ ⴰⵙⵎⴽⵜⵉ ⵏ ⵡⴰⵙⵙ ⵏ ⵓⵎⵓⵔ','ⴰⵙⵙ ⵏ ⵓⵎⵓⵔ ⴳ ⵓⵢⵢⵓⵔ','ⵜⴰⵙⴰⵄⵜ ⵏ ⵓⵙⵎⴽⵜⵉ','ⵙⵙⵉⴷⴷ ⴰⵙⵎⴽⵜⵉ','ⴰⵔⵎ ⴰⵙⵎⴽⵜⵉ','ⴰⵙⵎⴽⵜⵉ ⵉⵅⴷⴷⵎ: ⴰⵙⵙ ','ⵉⵡⴹ ⵡⴰⵙⵙ ⵏ ⵓⵎⵓⵔ 💰 ⴰⵔⴰ ⵉⵙⵔⴰⴼⵏ ⵏⵏⴽ','ⵙⵙⴽⵛⵎ ⴰⵙⵙ ⵏ ⵓⵎⵓⵔ, ⴳⵔ 1 ⴷ 31','ⵙⵙⴽⵛⵎ ⴰⵎⵓⵔ ⵏⵏⴽ ⵓⵣⵡⵓⵔ']};
 const T={
-ar:{dir:'rtl',title:'حاسبة الصالير والربح الصافي',slogan:'فين كيمشي صاليرك؟ دابا غادي تعرف',country:'الدولة',brut:'الصالير لي كتشدو كل شهر',opt:'في حالة عدم توفر المعلومة، اتركها فارغة',marie:'متزوج والزوج ولا الزوجة ما خدامش',enfants:'عدد الوليدات',mutuelle:'التأمين اللي كتخلصو كل شهر',dep:'مصاريف الشهر',loyer:'الكراء',factures:'الماء والضو والإنترنت',nourriture:'التقدية والماكلة',transport:'النقل والبنزين',sante:'العلاج والأدوية',sport:'الرياضة / المقهى / الترفيه...',aide:'الفلوس لي كتعاون بيها الوالدين والعائلة',ecole:'مدرسة الوليدات',poche:'مصروف الوليدات',credits:'الكريدي لي عليك',epargne:'التوفير',autresdep:'مصاريف أخرى',calc:'🧮 احسب النتيجة',share:'صيفطها في واتساب',ex:'مثال: ',totaldep:'مجموع المصاريف',pct:'النسبة اللي صرفتي من دخلك',reste:'اللي غادي يبقى ليك',warn:'مصاريفك كتر من دخلك، غادي ينقصك',msg:'حسبت مصاريفي وشفت شحال غادي يبقى ليا. جرب حتى نتا:'},
-fr:{dir:'ltr',title:'Salaire et reste net',slogan:'Calcule ton revenu facilement',country:'Pays',brut:'Salaire que tu reçois chaque mois',opt:'Laissez vide si vous n\'en avez pas',marie:'Marié(e), conjoint sans revenu',enfants:'Enfants à charge',mutuelle:'Assurance mensuelle',dep:'Dépenses du mois',loyer:'Loyer',factures:'Eau, électricité, internet',nourriture:'Courses et nourriture',transport:'Transport et carburant',sante:'Soins et médicaments',sport:'Sport et loisirs',aide:'Aide à la famille',ecole:'École des enfants',poche:'Argent de poche',credits:'Crédits',epargne:'Épargne',autresdep:'Autres dépenses',calc:'🧮 Calculer',share:'Envoyer sur WhatsApp',ex:'Ex : ',totaldep:'Total des dépenses',pct:'Part de ton revenu dépensée',reste:'Il te restera',warn:'Dépenses supérieures au revenu, il te manquera',msg:'J\'ai calculé mes dépenses et ce qu\'il me restera. Essaie aussi :'},
-en:{dir:'ltr',title:'Salary and Net Left',slogan:'Calculate your income easily',country:'Country',brut:'Salary you receive every month',opt:'Leave empty if none',marie:'Married, spouse not working',enfants:'Children',mutuelle:'Monthly insurance',dep:'Monthly expenses',loyer:'Rent',factures:'Water, electricity, internet',nourriture:'Groceries and food',transport:'Transport and fuel',sante:'Treatment and medicine',sport:'Sport and leisure',aide:'Family support',ecole:'Children school',poche:'Pocket money',credits:'Loans',epargne:'Savings',autresdep:'Other expenses',calc:'🧮 Calculate',share:'Send on WhatsApp',ex:'e.g. ',totaldep:'Total expenses',pct:'Share of your income spent',reste:'Left for you',warn:'Expenses exceed income, you will be short by',msg:'I calculated my expenses and what is left for me. Try it too:'},
-pt:{dir:'ltr',title:'Salário e resto líquido',slogan:'Calcula o teu rendimento facilmente',country:'País',brut:'Salário que recebes cada mês',opt:'Deixa vazio se não tiveres',marie:'Casado(a), cônjuge sem trabalho',enfants:'Filhos',mutuelle:'Seguro mensal',dep:'Despesas do mês',loyer:'Renda',factures:'Água, luz, internet',nourriture:'Compras e comida',transport:'Transporte e combustível',sante:'Tratamento e medicamentos',sport:'Desporto e lazer',aide:'Ajuda à família',ecole:'Escola dos filhos',poche:'Mesada',credits:'Créditos',epargne:'Poupança',autresdep:'Outras despesas',calc:'🧮 Calcular',share:'Enviar no WhatsApp',ex:'Ex: ',totaldep:'Total das despesas',pct:'Parte do rendimento que gastaste',reste:'Sobrou para ti',warn:'Despesas acima do rendimento, vai faltar-te',msg:'Calculei as minhas despesas e o que sobra para mim. Experimenta também:'},
-es:{dir:'ltr',title:'Salario y resto neto',slogan:'Calcula tu ingreso fácilmente',country:'País',brut:'Salario que recibes cada mes',opt:'Déjelo vacío si no tiene',marie:'Casado/a, cónyuge sin ingresos',enfants:'Hijos',mutuelle:'Seguro mensual',dep:'Gastos del mes',loyer:'Alquiler',factures:'Agua, luz, internet',nourriture:'Compra y comida',transport:'Transporte y gasolina',sante:'Tratamiento y medicinas',sport:'Deporte y ocio',aide:'Ayuda a la familia',ecole:'Escuela de los hijos',poche:'Dinero de bolsillo',credits:'Préstamos',epargne:'Ahorro',autresdep:'Otros gastos',calc:'🧮 Calcular',share:'Enviar por WhatsApp',ex:'Ej: ',totaldep:'Total de gastos',pct:'Parte de tu ingreso que gastaste',reste:'Te quedará',warn:'Gastos superiores al ingreso, te faltará',msg:'Calculé mis gastos y lo que me queda. Pruébalo también:'},
-sw:{dir:'ltr',title:'Mshahara na Kilichobaki',slogan:'Kokotoa kipato chako kwa urahisi',country:'Nchi',brut:'Mshahara unaopokea kila mwezi',opt:'Acha wazi kama huna',marie:'Umeoa/umeolewa, mwenza hafanyi kazi',enfants:'Watoto',mutuelle:'Bima ya mwezi',dep:'Gharama za mwezi',loyer:'Kodi ya nyumba',factures:'Maji, umeme, intaneti',nourriture:'Chakula',transport:'Usafiri na mafuta',sante:'Matibabu na dawa',sport:'Michezo na burudani',aide:'Msaada kwa familia',ecole:'Shule ya watoto',poche:'Pesa za watoto',credits:'Mikopo',epargne:'Akiba',autresdep:'Gharama nyingine',calc:'🧮 Kokotoa',share:'Tuma WhatsApp',ex:'Mfano: ',totaldep:'Jumla ya gharama',pct:'Sehemu ya kipato uliyotumia',reste:'Kilichobaki kwako',warn:'Gharama zinazidi kipato, utapungukiwa',msg:'Nimekokotoa gharama zangu na kilichobaki. Jaribu pia:'},
-zgh:{dir:'ltr',title:'ⴰⵎⵓⵔ ⴷ ⵓⵢⵍⵍⵉ ⵔⴰⴷ ⵉⵇⵇⵉⵎⵏ',slogan:'ⵙⵉⴹⵏ ⴰⴷⵅⵍ ⵏⵏⴽ ⵙ ⵜⵓⵎⵔⵜ',country:'ⵜⴰⵎⴰⵣⵉⵔⵜ',brut:'ⴰⵎⵓⵔ ⵍⵍⵉ ⴽⵜⵛⴷⴷⵓ ⴽⵓ ⴰⵢⵢⵓⵔ',opt:'ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ',marie:'ⵜⵓⵛⴽⵉⴷ ⴷ ⵓⵎⵢⴰⵡⴰⵙ ⵓⵔ ⵉⵅⴷⴷⵎ',enfants:'ⵉⵔⴰⵡⵏ',mutuelle:'ⴰⵙⵓⵔⴰⵏⵙ ⵏ ⵓⵢⵢⵓⵔ',dep:'ⵉⵙⵔⴰⴼⵏ ⵏ ⵓⵢⵢⵓⵔ',loyer:'ⴰⴽⵔⴰⵢ',factures:'ⴰⵎⴰⵏ, ⵜⴰⴼⴰⵡⵜ, ⴰⵏⵜⵉⵔⵏⵉⵜ',nourriture:'ⵜⴰⵇⴷⵢⴰ ⴷ ⵓⵛⵛⵉ',transport:'ⴰⵎⵓⴷⴷⵓ ⴷ ⵓⴱⵏⵣⵉⵏ',sante:'ⴰⵙⵊⵊⵉ ⴷ ⵉⵙⴰⴼⴰⵔⵏ',sport:'ⴰⵔⵢⴰⴹⴰ ⴷ ⵓⵜⵔⴼⵉⵀ',aide:'ⵜⴰⵡⵙⵙⴰ ⵏ ⵜⵡⵊⴰ',ecole:'ⵜⵉⵏⵎⵍ ⵏ ⵉⵔⴰⵡⵏ',poche:'ⵍⵎⵚⵔⵓⴼ ⵏ ⵉⵔⴰⵡⵏ',credits:'ⵉⵔⴹⴰⵍⵏ',epargne:'ⴰⵙⵏⵊⵎ',autresdep:'ⵉⵙⵔⴰⴼⵏ ⵢⴰⴹⵏⵉⵏ',calc:'🧮 ⵙⵉⴹⵏ',share:'ⵙⵙⵉⴼⴹ ⴳ ⵡⴰⵜⵙⴰⴱ',ex:'ⴰⵎⴷⵢⴰ: ',totaldep:'ⴰⵎⵓⵏ ⵏ ⵉⵙⵔⴰⴼⵏ',pct:'ⵜⴰⵏⵉⵙⴱⴰ ⵍⵍⵉ ⵜⵚⵔⴼⴷ',reste:'ⴰⵢⵍⵍⵉ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎⵏ',warn:'ⵉⵙⵔⴰⴼⵏ ⵓⴳⴳⴰⵔ ⵏ ⵓⴷⵅⵍ, ⵔⴰⴷ ⴰⴽ ⵉⵏⵇⵇⵚ',msg:'ⵙⵉⴹⵏⵖ ⵉⵙⵔⴰⴼⵏ ⵉⵏⵓ. ⴰⵔⵎ ⴽⵢⵢⵉ ⴰⵡⴷ:'}};
-function buildCountries(){
-let s=document.getElementById('country');
-COUNTRIES.forEach((c,i)=>{let o=document.createElement('option');o.value=i;o.textContent=c[1]+' ('+c[2]+')';s.appendChild(o);});
-}
-function setCountry(){
-let c=COUNTRIES[document.getElementById('country').value];
-CUR=c[2];setLang(c[3]);
-}
-function updateAutre(){
-let p=document.getElementById('profile').value||'married_kids';
-let married=p=='married_no'||p=='married_kids';
-document.getElementById('t_autre').textContent=(married?AUTRE[L].married:AUTRE[L].single)+' ('+CUR+')';
-}
-function applyProfile(){
-let p=document.getElementById('profile').value||'married_kids';
-let hide=HIDE[p]||[];
-['marie','enfants','mutuelle'].concat(DEP).forEach(id=>{
-let w=document.getElementById('w_'+id);
-if(w)w.style.display=hide.includes(id)?'none':(id=='marie'?'flex':'block');
-});
-updateAutre();save();
-if(document.getElementById('r').innerHTML)calc();
-}
+ar:{dir:'rtl',title:'حاسبة الصالير والربح الصافي',slogan:'فين كيمشي صاليرك؟ دابا غادي تعرف',country:'الدولة',brut:'الصالير لي كتشدو كل شهر',opt:'في حالة عدم توفر المعلومة، اتركها فارغة',enfants:'عدد الوليدات',mutuelle:'التأمين اللي كتخلصو كل شهر',dep:'مصاريف الشهر',loyer:'الكراء',factures:'الماء والضو والإنترنت',nourriture:'التقدية والماكلة',transport:'النقل والبنزين',sante:'العلاج والأدوية',sport:'الرياضة / المقهى / الترفيه...',aide:'الفلوس لي كتعاون بيها الوالدين والعائلة',ecole:'مدرسة الوليدات',poche:'مصروف الوليدات',credits:'الكريدي لي عليك',epargne:'التوفير',autresdep:'مصاريف أخرى',calc:'🧮 احسب النتيجة',share:'صيفطها في واتساب',ex:'مثال: ',totaldep:'مجموع المصاريف',pct:'النسبة اللي صرفتي من دخلك',reste:'اللي غادي يبقى ليك',warn:'مصاريفك كتر من دخلك، غادي ينقصك',msg:'حسبت مصاريفي وشفت شحال غادي يبقى ليا. جرب حتى نتا:'},
+fr:{dir:'ltr',title:'Salaire et reste net',slogan:'Où va ton salaire ? Tu vas le savoir',country:'Pays',brut:'Salaire que tu reçois chaque mois',opt:'Laissez vide si vous n\'en avez pas',enfants:'Enfants à charge',mutuelle:'Assurance mensuelle',dep:'Dépenses du mois',loyer:'Loyer',factures:'Eau, électricité, internet',nourriture:'Courses et nourriture',transport:'Transport et carburant',sante:'Soins et médicaments',sport:'Sport et loisirs',aide:'Aide à la famille',ecole:'École des enfants',poche:'Argent de poche',credits:'Crédits',epargne:'Épargne',autresdep:'Autres dépenses',calc:'🧮 Calculer',share:'Envoyer sur WhatsApp',ex:'Ex : ',totaldep:'Total des dépenses',pct:'Part de ton revenu dépensée',reste:'Il te restera',warn:'Dépenses supérieures au revenu, il te manquera',msg:'J\'ai calculé mes dépenses et ce qu\'il me restera. Essaie aussi :'},
+en:{dir:'ltr',title:'Salary and Net Left',slogan:'Where does your salary go? Now you will know',country:'Country',brut:'Salary you receive every month',opt:'Leave empty if none',enfants:'Children',mutuelle:'Monthly insurance',dep:'Monthly expenses',loyer:'Rent',factures:'Water, electricity, internet',nourriture:'Groceries and food',transport:'Transport and fuel',sante:'Treatment and medicine',sport:'Sport and leisure',aide:'Family support',ecole:'Children school',poche:'Pocket money',credits:'Loans',epargne:'Savings',autresdep:'Other expenses',calc:'🧮 Calculate',share:'Send on WhatsApp',ex:'e.g. ',totaldep:'Total expenses',pct:'Share of your income spent',reste:'Left for you',warn:'Expenses exceed income, you will be short by',msg:'I calculated my expenses and what is left for me. Try it too:'},
+pt:{dir:'ltr',title:'Salário e resto líquido',slogan:'Para onde vai o teu salário? Agora vais saber',country:'País',brut:'Salário que recebes cada mês',opt:'Deixa vazio se não tiveres',enfants:'Filhos',mutuelle:'Seguro mensal',dep:'Despesas do mês',loyer:'Renda',factures:'Água, luz, internet',nourriture:'Compras e comida',transport:'Transporte e combustível',sante:'Tratamento e medicamentos',sport:'Desporto e lazer',aide:'Ajuda à família',ecole:'Escola dos filhos',poche:'Mesada',credits:'Créditos',epargne:'Poupança',autresdep:'Outras despesas',calc:'🧮 Calcular',share:'Enviar no WhatsApp',ex:'Ex: ',totaldep:'Total das despesas',pct:'Parte do rendimento que gastaste',reste:'Sobrou para ti',warn:'Despesas acima do rendimento, vai faltar-te',msg:'Calculei as minhas despesas e o que sobra para mim. Experimenta também:'},
+es:{dir:'ltr',title:'Salario y resto neto',slogan:'¿A dónde va tu salario? Ahora lo sabrás',country:'País',brut:'Salario que recibes cada mes',opt:'Déjelo vacío si no tiene',enfants:'Hijos',mutuelle:'Seguro mensual',dep:'Gastos del mes',loyer:'Alquiler',factures:'Agua, luz, internet',nourriture:'Compra y comida',transport:'Transporte y gasolina',sante:'Tratamiento y medicinas',sport:'Deporte y ocio',aide:'Ayuda a la familia',ecole:'Escuela de los hijos',poche:'Dinero de bolsillo',credits:'Préstamos',epargne:'Ahorro',autresdep:'Otros gastos',calc:'🧮 Calcular',share:'Enviar por WhatsApp',ex:'Ej: ',totaldep:'Total de gastos',pct:'Parte de tu ingreso que gastaste',reste:'Te quedará',warn:'Gastos superiores al ingreso, te faltará',msg:'Calculé mis gastos y lo que me queda. Pruébalo también:'},
+sw:{dir:'ltr',title:'Mshahara na Kilichobaki',slogan:'Mshahara wako unaenda wapi? Sasa utajua',country:'Nchi',brut:'Mshahara unaopokea kila mwezi',opt:'Acha wazi kama huna',enfants:'Watoto',mutuelle:'Bima ya mwezi',dep:'Gharama za mwezi',loyer:'Kodi ya nyumba',factures:'Maji, umeme, intaneti',nourriture:'Chakula',transport:'Usafiri na mafuta',sante:'Matibabu na dawa',sport:'Michezo na burudani',aide:'Msaada kwa familia',ecole:'Shule ya watoto',poche:'Pesa za watoto',credits:'Mikopo',epargne:'Akiba',autresdep:'Gharama nyingine',calc:'🧮 Kokotoa',share:'Tuma WhatsApp',ex:'Mfano: ',totaldep:'Jumla ya gharama',pct:'Sehemu ya kipato uliyotumia',reste:'Kilichobaki kwako',warn:'Gharama zinazidi kipato, utapungukiwa',msg:'Nimekokotoa gharama zangu na kilichobaki. Jaribu pia:'},
+zgh:{dir:'ltr',title:'ⴰⵎⵓⵔ ⴷ ⵓⵢⵍⵍⵉ ⵔⴰⴷ ⵉⵇⵇⵉⵎⵏ',slogan:'ⵎⴰⵏⵉⴽ ⵉⵜⵜⴷⴷⵓ ⵓⵎⵓⵔ ⵏⵏⴽ? ⴷⴰⴱⴰ ⵔⴰⴷ ⵜⵙⵙⵏⴷ',country:'ⵜⴰⵎⴰⵣⵉⵔⵜ',brut:'ⴰⵎⵓⵔ ⵍⵍⵉ ⴽⵜⵛⴷⴷⵓ ⴽⵓ ⴰⵢⵢⵓⵔ',opt:'ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ',enfants:'ⵉⵔⴰⵡⵏ',mutuelle:'ⴰⵙⵓⵔⴰⵏⵙ ⵏ ⵓⵢⵢⵓⵔ',dep:'ⵉⵙⵔⴰⴼⵏ ⵏ ⵓⵢⵢⵓⵔ',loyer:'ⴰⴽⵔⴰⵢ',factures:'ⴰⵎⴰⵏ, ⵜⴰⴼⴰⵡⵜ, ⴰⵏⵜⵉⵔⵏⵉⵜ',nourriture:'ⵜⴰⵇⴷⵢⴰ ⴷ ⵓⵛⵛⵉ',transport:'ⴰⵎⵓⴷⴷⵓ ⴷ ⵓⴱⵏⵣⵉⵏ',sante:'ⴰⵙⵊⵊⵉ ⴷ ⵉⵙⴰⴼⴰⵔⵏ',sport:'ⴰⵔⵢⴰⴹⴰ ⴷ ⵓⵜⵔⴼⵉⵀ',aide:'ⵜⴰⵡⵙⵙⴰ ⵏ ⵜⵡⵊⴰ',ecole:'ⵜⵉⵏⵎⵍ ⵏ ⵉⵔⴰⵡⵏ',poche:'ⵍⵎⵚⵔⵓⴼ ⵏ ⵉⵔⴰⵡⵏ',credits:'ⵉⵔⴹⴰⵍⵏ',epargne:'ⴰⵙⵏⵊⵎ',autresdep:'ⵉⵙⵔⴰⴼⵏ ⵢⴰⴹⵏⵉⵏ',calc:'🧮 ⵙⵉⴹⵏ',share:'ⵙⵙⵉⴼⴹ ⴳ ⵡⴰⵜⵙⴰⴱ',ex:'ⴰⵎⴷⵢⴰ: ',totaldep:'ⴰⵎⵓⵏ ⵏ ⵉⵙⵔⴰⴼⵏ',pct:'ⵜⴰⵏⵉⵙⴱⴰ ⵍⵍⵉ ⵜⵚⵔⴼⴷ',reste:'ⴰⵢⵍⵍⵉ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎⵏ',warn:'ⵉⵙⵔⴰⴼⵏ ⵓⴳⴳⴰⵔ ⵏ ⵓⴷⵅⵍ, ⵔⴰⴷ ⴰⴽ ⵉⵏⵇⵇⵚ',msg:'ⵙⵉⴹⵏⵖ ⵉⵙⵔⴰⴼⵏ ⵉⵏⵓ. ⴰⵔⵎ ⴽⵢⵢⵉ ⴰⵡⴷ:'}};
+function buildCountries(){let s=document.getElementById('country');COUNTRIES.forEach((c,i)=>{let o=document.createElement('option');o.value=i;o.textContent=c[1]+' ('+c[2]+')';s.appendChild(o);});}
+function setCountry(){let c=COUNTRIES[document.getElementById('country').value];CUR=c[2];setLang(c[3]);}
+function updateAutre(){let p=document.getElementById('profile').value||'married_kids';let married=p=='married_no'||p=='married_kids';document.getElementById('t_autre').textContent=(married?AUTRE[L].married:AUTRE[L].single)+' ('+CUR+')';}
+function applyProfile(){let p=document.getElementById('profile').value||'married_kids';let hide=HIDE[p]||[];['enfants','mutuelle'].concat(DEP).forEach(id=>{let w=document.getElementById('w_'+id);if(w)w.style.display=hide.includes(id)?'none':'block';});updateAutre();save();if(document.getElementById('r').innerHTML)calc();}
 function setLang(l){
 L=l;let t=T[l],n=NEW[l];
 document.documentElement.lang=l;document.documentElement.dir=t.dir;document.title=t.title;
 document.getElementById('lang').value=l;
-['title','slogan','country','brut','opt','marie','enfants','mutuelle','dep','loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep','calc'].forEach(k=>document.getElementById('t_'+k).textContent=t[k]+(['brut'].concat(DEP).includes(k)?' ('+CUR+')':''));
+['title','slogan','country','brut','opt','enfants','mutuelle','dep','loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep','calc'].forEach(k=>document.getElementById('t_'+k).textContent=t[k]+(['brut'].concat(DEP).includes(k)?' ('+CUR+')':''));
 document.getElementById('share').textContent=t.share;
 let rm=REMIND[l];
-document.getElementById('t_remind').textContent=rm[0];
-document.getElementById('t_payday').textContent=rm[1];
-document.getElementById('t_paytime').textContent=rm[2];
-document.getElementById('t_enable').textContent=rm[3];
-document.getElementById('t_test').textContent=rm[4];
-document.getElementById('t_goal').textContent=n.goal;
-document.getElementById('t_goalname').textContent=n.goalname;
-document.getElementById('t_goalamount').textContent=n.goalamount+' ('+CUR+')';
-document.getElementById('t_goalmonths').textContent=n.goalmonths;
-document.getElementById('t_goalcalc').textContent=n.goalcalc;
-document.getElementById('t_premium').textContent=n.premium;
-document.getElementById('t_premiumdesc').textContent=n.premiumdesc;
-document.getElementById('t_premiumbtn').textContent=n.premiumbtn;
-let gs=document.getElementById('goalname'),gcur=gs.selectedIndex;
-gs.innerHTML='';n.goals.forEach(g=>{let o=document.createElement('option');o.textContent=g;gs.appendChild(o);});
-gs.selectedIndex=gcur<0?0:gcur;
+document.getElementById('t_remind').textContent=rm[0];document.getElementById('t_payday').textContent=rm[1];document.getElementById('t_paytime').textContent=rm[2];document.getElementById('t_enable').textContent=rm[3];document.getElementById('t_test').textContent=rm[4];
+document.getElementById('t_goal').textContent=n.goal;document.getElementById('t_goalname').textContent=n.goalname;document.getElementById('t_goalamount').textContent=n.goalamount+' ('+CUR+')';document.getElementById('t_goalmonths').textContent=n.goalmonths;document.getElementById('t_goalcalc').textContent=n.goalcalc;
+let gs=document.getElementById('goalname'),gcur=gs.selectedIndex;gs.innerHTML='';n.goals.forEach(g=>{let o=document.createElement('option');o.textContent=g;gs.appendChild(o);});gs.selectedIndex=gcur<0?0:gcur;
 let pr=PROF[l],sel=document.getElementById('profile'),cur=sel.value;
-document.getElementById('t_profile').textContent=pr[0];
-sel.innerHTML='';
-['single_home','single_rent','married_no','married_kids','family'].forEach((v,i)=>{
-let o=document.createElement('option');o.value=v;o.textContent=pr[i+1];sel.appendChild(o);});
+document.getElementById('t_profile').textContent=pr[0];sel.innerHTML='';
+['single_home','single_rent','married_no','married_kids','family'].forEach((v,i)=>{let o=document.createElement('option');o.value=v;o.textContent=pr[i+1];sel.appendChild(o);});
 sel.value=cur||'married_kids';
 brut.placeholder=t.ex+'8000';revenu2.placeholder=t.ex+'1000';enfants.placeholder=t.ex+'2';mutuelle.placeholder=t.ex+'150';
 loyer.placeholder=t.ex+'2000';factures.placeholder=t.ex+'400';nourriture.placeholder=t.ex+'1500';transport.placeholder=t.ex+'500';sante.placeholder=t.ex+'300';sport.placeholder=t.ex+'250';aide.placeholder=t.ex+'1000';ecole.placeholder=t.ex+'800';poche.placeholder=t.ex+'300';credits.placeholder=t.ex+'1000';epargne.placeholder=t.ex+'500';autresdep.placeholder=t.ex+'300';
 goalamount.placeholder=t.ex+'30000';goalmonths.placeholder=t.ex+'12';
 applyProfile();renderHistory();
 }
-function save(){
-let o={marie:document.getElementById('marie').checked,country:document.getElementById('country').value,profile:document.getElementById('profile').value};
-IDS.forEach(id=>o[id]=document.getElementById(id).value);
-try{localStorage.setItem('hisabat3',JSON.stringify(o));}catch(e){}
-}
-function load(){
-try{let o=JSON.parse(localStorage.getItem('hisabat3'));if(!o)return;
-IDS.forEach(id=>{if(o[id])document.getElementById(id).value=o[id];});
-document.getElementById('marie').checked=!!o.marie;
-if(o.country)document.getElementById('country').value=o.country;
-if(o.profile)document.getElementById('profile').dataset.saved=o.profile;
-}catch(e){}
-}
+function save(){let o={country:document.getElementById('country').value,profile:document.getElementById('profile').value};IDS.forEach(id=>o[id]=document.getElementById(id).value);try{localStorage.setItem('hisabat3',JSON.stringify(o));}catch(e){}}
+function load(){try{let o=JSON.parse(localStorage.getItem('hisabat3'));if(!o)return;IDS.forEach(id=>{if(o[id])document.getElementById(id).value=o[id];});if(o.country)document.getElementById('country').value=o.country;if(o.profile)document.getElementById('profile').dataset.saved=o.profile;}catch(e){}}
 function visible(id){let w=document.getElementById('w_'+id);return !w||w.style.display!='none';}
 function val(id){return visible(id)?(+document.getElementById(id).value||0):0;}
+function num(id){return +document.getElementById(id).value||0;}
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function dateText(d){return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');}
 function historyDate(key,x){if(x&&x.date)return x.date;let p=key.split('-');return p[0]+'/'+p[1]+'/01';}
 function getHistory(){try{return JSON.parse(localStorage.getItem('hisabatHistory'))||{};}catch(e){return {};}}
-function saveHistory(net,dep,reste){
-let h=getHistory(),now=new Date();
-h[monthKey(now)]={net:net,dep:dep,reste:reste,cur:CUR,date:dateText(now)};
-try{localStorage.setItem('hisabatHistory',JSON.stringify(h));}catch(e){}
-renderHistory();
-}
-function clearHistory(){
-if(!confirm(HIST[L][9]))return;
-try{localStorage.removeItem('hisabatHistory');}catch(e){}
-renderHistory();
-}
+function saveHistory(net,dep,reste){let h=getHistory(),now=new Date();h[monthKey(now)]={net:net,dep:dep,reste:reste,cur:CUR,date:dateText(now)};try{localStorage.setItem('hisabatHistory',JSON.stringify(h));}catch(e){}renderHistory();drawChart();}
+function clearHistory(){if(!confirm(HIST[L][9]))return;try{localStorage.removeItem('hisabatHistory');}catch(e){}renderHistory();drawChart();}
 function renderHistory(){
 let box=document.getElementById('history');if(!box)return;
-let h=getHistory(),keys=Object.keys(h).sort();
-if(!keys.length){box.innerHTML='';return;}
+let h=getHistory(),keys=Object.keys(h).sort();if(!keys.length){box.innerHTML='';return;}
 let t=HIST[L],html='<h2>'+t[0]+'</h2>';
-if(keys.length>=2){
-let cur=h[keys[keys.length-1]],prev=h[keys[keys.length-2]],diff=cur.reste-prev.reste;
+if(keys.length>=2){let cur=h[keys[keys.length-1]],prev=h[keys[keys.length-2]],diff=cur.reste-prev.reste;
 if(diff>0)html+='<p class="pos">📈 '+t[4]+' <span class="num">'+diff.toFixed(2)+' '+cur.cur+'</span></p>';
 else if(diff<0)html+='<p class="neg"><b>📉 '+t[5]+' <span class="num">'+Math.abs(diff).toFixed(2)+' '+cur.cur+'</span></b></p>';
-else html+='<p>'+t[6]+'</p>';
-}
+else html+='<p>'+t[6]+'</p>';}
 let best=keys.reduce((a,k)=>h[k].reste>h[a].reste?k:a,keys[0]);
 html+='<p>🏆 '+t[7]+' <b class="num">'+historyDate(best,h[best])+'</b> (<span class="num">'+h[best].reste.toFixed(2)+' '+h[best].cur+'</span>)</p>';
 html+='<table><tr><th>'+t[1]+'</th><th>'+t[2]+'</th><th>'+t[3]+'</th></tr>';
-keys.slice().reverse().forEach(k=>{let x=h[k];
-html+='<tr><td class="num">'+historyDate(k,x)+'</td><td>'+x.dep.toFixed(0)+'</td><td class="'+(x.reste<0?'neg':'pos')+'">'+x.reste.toFixed(0)+'</td></tr>';});
-html+='</table><button type="button" onclick="clearHistory()" style="background:#fff;color:#0a1f3d;box-shadow:none;margin-top:12px;font-size:14px;padding:10px">'+t[8]+'</button>';
+keys.slice().reverse().forEach(k=>{let x=h[k];html+='<tr><td class="num">'+historyDate(k,x)+'</td><td>'+x.dep.toFixed(0)+'</td><td class="'+(x.reste<0?'neg':'pos')+'">'+x.reste.toFixed(0)+'</td></tr>';});
+html+='</table><button type="button" class="white" onclick="clearHistory()" style="font-size:14px;padding:10px">'+t[8]+'</button>';
 box.innerHTML=html;
 }
 function calc(){
 let t=T[L],n=NEW[L];
-let brut=+document.getElementById('brut').value||0;
-let revenu2=+document.getElementById('revenu2').value||0;
-let total=brut+revenu2;
+let total=num('brut')+num('revenu2');
 if(!total){alert(REMIND[L][8]);return;}
 let dep=DEP.reduce((s,id)=>s+val(id),0)+val('mutuelle');
-let reste=total-dep;
-last={net:total,dep:dep,reste:reste};save();
+let reste=total-dep;last={net:total,dep:dep,reste:reste};save();
 let f=x=>'<span class="num">'+x.toFixed(2)+' '+CUR+'</span>';
 let h=t.totaldep+' : '+f(dep);
 h+='<br>'+t.pct+' : <span class="num">'+(dep/total*100).toFixed(0)+'%</span>';
@@ -302,80 +292,61 @@ document.getElementById('r').innerHTML=h;
 document.getElementById('share').style.display='block';
 saveHistory(total,dep,reste);
 }
-function calcGoal(){
-let n=NEW[L];
-let a=+document.getElementById('goalamount').value||0;
-let m=+document.getElementById('goalmonths').value||0;
-let box=document.getElementById('goalr');
-if(!a||!m){box.textContent=n.goalerr;return;}
-box.innerHTML=n.goalres+' <b class="num">'+a.toFixed(2)+' '+CUR+'</b> '+n.goalfor+' <b>'+document.getElementById('goalname').value+'</b> '+n.goalin+' '+m+' '+n.goalmonth+' <b class="num">'+(a/m).toFixed(2)+' '+CUR+'</b> '+n.goalper+'.';
+function calcGoal(){let n=NEW[L];let a=num('goalamount'),m=num('goalmonths');let box=document.getElementById('goalr');if(!a||!m){box.textContent=n.goalerr;return;}box.innerHTML=n.goalres+' <b class="num">'+a.toFixed(2)+' '+CUR+'</b> '+n.goalfor+' <b>'+document.getElementById('goalname').value+'</b> '+n.goalin+' '+m+' '+n.goalmonth+' <b class="num">'+(a/m).toFixed(2)+' '+CUR+'</b> '+n.goalper+'.';}
+function shareWA(){if(!last)return;let t=T[L];let txt=t.msg+'\n'+t.totaldep+' : '+last.dep.toFixed(2)+' '+CUR+'\n'+t.reste+' : '+last.reste.toFixed(2)+' '+CUR+'\nhttps://hisabat-salirek.github.io/hisabat-salirek/';window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
+function buyWA(){window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('سلام، بغيت النسخة الكاملة بـ40 درهم، غادي نخلص بـ Cash Plus'),'_blank');}
+function buyBank(){window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('سلام، بغيت النسخة الكاملة بـ50 درهم، بغيت نخلص بالتحويل البنكي، صيفط ليا الـ RIB'),'_blank');}
+function isPro(){try{return localStorage.getItem('hisabatPro')=='1';}catch(e){return false;}}
+function showPro(){document.getElementById('proLock').style.display=isPro()?'none':'block';document.getElementById('proArea').style.display=isPro()?'block':'none';if(isPro()){drawChart();renderGoals();}}
+function unlock(){let c=document.getElementById('procode').value.trim().toUpperCase();if(c==PRO_CODE){try{localStorage.setItem('hisabatPro','1');}catch(e){}showPro();}else{document.getElementById('pror').textContent='الكود غلط، تأكد منو وعاود.';}}
+function drawChart(){
+let cv=document.getElementById('chart');if(!cv||!isPro())return;
+let ctx=cv.getContext('2d');ctx.clearRect(0,0,400,180);
+let h=getHistory(),keys=Object.keys(h).sort().slice(-12);
+if(!keys.length){ctx.fillStyle='#0a1f3d';ctx.font='16px Arial';ctx.fillText('احسب النتيجة أولا باش يبان الرسم',60,90);return;}
+let max=Math.max.apply(null,keys.map(k=>Math.abs(h[k].reste)).concat([1]));
+let bw=400/keys.length;
+keys.forEach((k,i)=>{let v=h[k].reste,bh=Math.abs(v)/max*120;ctx.fillStyle=v<0?'#d33':'#c9a227';ctx.fillRect(i*bw+6,150-bh,bw-12,bh);ctx.fillStyle='#0a1f3d';ctx.font='11px Arial';ctx.fillText(k.slice(5),i*bw+8,168);ctx.fillText(v.toFixed(0),i*bw+6,145-bh);});
 }
-function premium(){
-document.getElementById('premiumr').textContent=NEW[L].premiumres;
-try{localStorage.setItem('premiumClicked',new Date().toISOString());}catch(e){}
+function getGoals(){try{return JSON.parse(localStorage.getItem('hisabatGoals'))||[];}catch(e){return [];}}
+function addGoal(){let name=document.getElementById('pg_name').value||'هدف';let a=num('pg_amount'),m=num('pg_months');if(!a||!m)return;let g=getGoals();g.push({name:name,a:a,m:m});try{localStorage.setItem('hisabatGoals',JSON.stringify(g));}catch(e){}renderGoals();}
+function renderGoals(){let g=getGoals();let box=document.getElementById('pg_list');if(!g.length){box.innerHTML='';return;}box.innerHTML='<ul>'+g.map(x=>'<li><b>'+x.name+'</b>: <span class="num">'+(x.a/x.m).toFixed(2)+' '+CUR+'</span> كل شهر لمدة '+x.m+' شهر</li>').join('')+'</ul>';}
+function proCalc(){
+if(!last)calc();if(!last)return;
+let f=x=>'<span class="num">'+x.toFixed(2)+' '+CUR+'</span>';
+let needs=val('loyer')+val('factures')+val('nourriture')+val('transport')+val('sante')+val('ecole')+val('credits')+val('mutuelle');
+let wants=val('sport')+val('poche')+val('autresdep')+val('aide');
+let savePart=val('epargne')+Math.max(last.reste,0);
+let h='<b>تقسيم 50/30/20:</b><br>الضروريات: '+(needs/last.net*100).toFixed(0)+'% (الهدف 50%)<br>الرغبات: '+(wants/last.net*100).toFixed(0)+'% (الهدف 30%)<br>التوفير: '+(savePart/last.net*100).toFixed(0)+'% (الهدف 20%)';
+let raise=num('p_raise');
+if(raise)h+='<br><br><b>إلا تزاد صاليرك بـ'+f(raise)+':</b> غادي يبقى ليك '+f(last.reste+raise)+' في الشهر، و'+f((last.reste+raise)*12)+' في العام.';
+let debt=num('p_debt'),pay=num('p_debtpay'),extra=num('p_debtextra');
+if(debt&&pay){h+='<br><br><b>الكريدي:</b> غادي تساليه في '+Math.ceil(debt/pay)+' شهر.';if(extra)h+=' إلا زدتي '+f(extra)+' كل شهر، غادي تساليه في '+Math.ceil(debt/(pay+extra))+' شهر.';}
+let buy=num('p_buy');
+if(buy){if(last.reste>0)h+='<br><br><b>واش تقدر تشريها؟</b> خاصك '+Math.ceil(buy/last.reste)+' شهر ديال التوفير من اللي كيبقى ليك.';else h+='<br><br><b>واش تقدر تشريها؟</b> دابا لا، حيت ما كيبقى ليك والو في آخر الشهر.';}
+let season=num('p_season');
+if(season)h+='<br><br><b>المصاريف الموسمية:</b> خبي '+f(season/12)+' كل شهر باش تكون واجد.';
+let money=num('p_money'),gold=num('p_gold')||800,nisab=85*gold;
+if(money)h+='<br><br><b>الزكاة:</b> النصاب تقريبا '+f(nisab)+'. '+(money>=nisab?'الزكاة ديالك هي '+f(money*0.025)+'.':'الفلوس ديالك ما وصلاتش النصاب.');
+let hist=getHistory(),keys=Object.keys(hist);
+if(keys.length){let inc=keys.reduce((s,k)=>s+hist[k].net,0),dep=keys.reduce((s,k)=>s+hist[k].dep,0),res=keys.reduce((s,k)=>s+hist[k].reste,0);h+='<br><br><b>الملخص السنوي ('+keys.length+' شهر مسجل):</b><br>الدخل: '+f(inc)+'<br>المصاريف: '+f(dep)+'<br>اللي بقى: '+f(res);}
+document.getElementById('proOut').innerHTML=h;drawChart();
 }
-function shareWA(){
-if(!last)return;
-let t=T[L];
-let txt=t.msg+'\n'+t.totaldep+' : '+last.dep.toFixed(2)+' '+CUR+'\n'+t.reste+' : '+last.reste.toFixed(2)+' '+CUR;
-txt+='\nhttps://hisabat-salirek.github.io/hisabat-salirek/';
-window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
-}
-function playAlarmSound(){
-try{
-let ctx=new (window.AudioContext||window.webkitAudioContext)();
-[880,880,880,1174,880,880,880,1174].forEach((freq,i)=>{
-let osc=ctx.createOscillator(),gain=ctx.createGain();
-osc.type='sine';osc.frequency.value=freq;gain.gain.value=0.25;
-osc.connect(gain);gain.connect(ctx.destination);
-let start=ctx.currentTime+i*0.35;osc.start(start);osc.stop(start+0.3);});
-}catch(e){}
-if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
-}
-function showReminder(){
-let txt=REMIND[L][6];
-document.getElementById('remindMsg').textContent=txt;
-playAlarmSound();
-if('Notification' in window&&Notification.permission=='granted')new Notification(T[L].title,{body:txt});
-}
-function testReminder(){
-if('Notification' in window&&Notification.permission=='default')Notification.requestPermission().then(showReminder);
-else showReminder();
-}
-function enableReminder(){
-let day=+document.getElementById('payday').value;
-let time=document.getElementById('paytime').value||'09:00';
-if(!day||day<1||day>31){alert(REMIND[L][7]);return;}
-try{localStorage.setItem('payReminder',JSON.stringify({day:day,time:time}));localStorage.removeItem('payReminderDone');}catch(e){}
-if('Notification' in window&&Notification.permission=='default')Notification.requestPermission();
-document.getElementById('remindMsg').textContent=REMIND[L][5]+day+' - '+time;
-checkReminder();
-}
-function checkReminder(){
-let r;try{r=JSON.parse(localStorage.getItem('payReminder'));}catch(e){}
-if(!r)return;
-let now=new Date();
-let lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
-let day=Math.min(r.day,lastDay),parts=(r.time||'09:00').split(':');
-let target=new Date(now.getFullYear(),now.getMonth(),day,+parts[0],+parts[1]);
-let key=now.getFullYear()+'-'+now.getMonth()+'-'+day+'-'+r.time,done;
-try{done=localStorage.getItem('payReminderDone');}catch(e){}
-if(now>=target&&done!=key){
-try{localStorage.setItem('payReminderDone',key);}catch(e){}
-showReminder();
-}
-}
-function loadReminder(){
-try{let r=JSON.parse(localStorage.getItem('payReminder'));
-if(r){document.getElementById('payday').value=r.day;document.getElementById('paytime').value=r.time;
-document.getElementById('remindMsg').textContent=REMIND[L][5]+r.day+' - '+r.time;}
-}catch(e){}
-setInterval(checkReminder,60000);checkReminder();
-}
+function setPin(){let pin=document.getElementById('p_pin').value.trim();if(pin.length<4){alert('دخل رمز من 4 أرقام على الأقل');return;}try{localStorage.setItem('hisabatPin',pin);}catch(e){}alert('تحفظ الرمز السري');}
+function toggleHide(){document.getElementById('r').classList.toggle('blur');document.getElementById('history').classList.toggle('blur');}
+function checkPin(){let pin;try{pin=localStorage.getItem('hisabatPin');}catch(e){}if(pin&&isPro()){let entered=prompt('دخل الرمز السري');if(entered!=pin){document.getElementById('r').classList.add('blur');document.getElementById('history').classList.add('blur');}}}
+function exportData(){let data={};['hisabat3','hisabatHistory','hisabatGoals'].forEach(k=>{try{data[k]=localStorage.getItem(k);}catch(e){}});let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='hisabat-backup.json';a.click();}
+function importData(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=function(){try{let data=JSON.parse(reader.result);Object.keys(data).forEach(k=>{if(data[k])localStorage.setItem(k,data[k]);});location.reload();}catch(err){alert('الملف ما صالحش');}};reader.readAsText(file);}
+function playAlarmSound(){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();[880,880,880,1174,880,880,880,1174].forEach((freq,i)=>{let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.value=0.25;osc.connect(gain);gain.connect(ctx.destination);let start=ctx.currentTime+i*0.35;osc.start(start);osc.stop(start+0.3);});}catch(e){}if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);}
+function showReminder(){let txt=REMIND[L][6];document.getElementById('remindMsg').textContent=txt;playAlarmSound();if('Notification' in window&&Notification.permission=='granted')new Notification(T[L].title,{body:txt});}
+function testReminder(){if('Notification' in window&&Notification.permission=='default')Notification.requestPermission().then(showReminder);else showReminder();}
+function enableReminder(){let day=num('payday');let time=document.getElementById('paytime').value||'09:00';if(!day||day<1||day>31){alert(REMIND[L][7]);return;}try{localStorage.setItem('payReminder',JSON.stringify({day:day,time:time}));localStorage.removeItem('payReminderDone');}catch(e){}if('Notification' in window&&Notification.permission=='default')Notification.requestPermission();document.getElementById('remindMsg').textContent=REMIND[L][5]+day+' - '+time;checkReminder();}
+function checkReminder(){let r;try{r=JSON.parse(localStorage.getItem('payReminder'));}catch(e){}if(!r)return;let now=new Date();let lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();let day=Math.min(r.day,lastDay),parts=(r.time||'09:00').split(':');let target=new Date(now.getFullYear(),now.getMonth(),day,+parts[0],+parts[1]);let key=now.getFullYear()+'-'+now.getMonth()+'-'+day+'-'+r.time,done;try{done=localStorage.getItem('payReminderDone');}catch(e){}if(now>=target&&done!=key){try{localStorage.setItem('payReminderDone',key);}catch(e){}showReminder();}}
+function loadReminder(){try{let r=JSON.parse(localStorage.getItem('payReminder'));if(r){document.getElementById('payday').value=r.day;document.getElementById('paytime').value=r.time;document.getElementById('remindMsg').textContent=REMIND[L][5]+r.day+' - '+r.time;}}catch(e){}setInterval(checkReminder,60000);checkReminder();}
 buildCountries();load();setCountry();
 let saved=document.getElementById('profile').dataset.saved;
 if(saved){document.getElementById('profile').value=saved;applyProfile();}
-loadReminder();renderHistory();
+loadReminder();renderHistory();showPro();checkPin();
 </script>
 </body>
 </html>
