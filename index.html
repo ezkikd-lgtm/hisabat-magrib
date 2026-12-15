@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -107,17 +107,17 @@ ul{padding-inline-start:20px}
 <div id="history"></div>
 
 <div class="premium">
-<h2 style="justify-content:center">👑 النسخة الكاملة</h2>
+<h2 id="t_protitle" style="justify-content:center"></h2>
 <div id="proLock">
-<p>رسم بياني للشهور، أهداف بلا حدود، محاكاة زيادة الصالير، خطة تسديد الكريدي، تقسيم 50/30/20، واش تقدر تشريها، المصاريف الموسمية، حساب الزكاة، القفل السري، الملخص السنوي، تقرير PDF، ونسخة احتياطية.</p>
-<p class="oldprice"><s>80 درهم</s> <span class="discount">تخفيض -50%</span></p>
-<button type="button" class="green" onclick="buyWA()">💬 خلص في واتساب بـ40 درهم</button>
-<p class="paynote">الخلاص بـ Cash Plus: 40 درهم + 5 دراهم رسوم الإرسال</p>
-<button type="button" class="gold" onclick="buyBank()">🏦 خلص بالبنك بـ50 درهم</button>
-<p class="paynote">تحويل بنكي: 50 درهم، صيفط لينا في واتساب ونعطيوك الـ RIB</p>
-<label>عندك كود التفعيل؟ دخلو هنا</label>
+<p id="t_prodesc"></p>
+<p class="oldprice" dir="ltr"><s id="t_oldprice"></s> <span class="discount" id="t_discount"></span></p>
+<button type="button" class="green" id="t_buywa" onclick="buyWA()"></button>
+<p class="paynote" id="t_paynote"></p>
+<button type="button" class="gold" id="t_buybank" onclick="buyBank()"></button>
+<p class="paynote" id="t_banknote"></p>
+<label id="t_codelabel"></label>
 <input id="procode" type="text" placeholder="SALIREK49">
-<button type="button" onclick="unlock()">🔓 فعل النسخة الكاملة</button>
+<button type="button" id="t_unlock" onclick="unlock()"></button>
 <div id="pror" class="goalres"></div>
 </div>
 <div id="proArea" style="display:none">
@@ -172,7 +172,15 @@ const COUNTRIES=[
 ['AO','🇦🇴 Angola','AOA','pt'],['MZ','🇲🇿 Mozambique','MZN','pt']];
 const DEP=['loyer','factures','nourriture','transport','sante','sport','aide','ecole','poche','credits','epargne','autresdep'];
 const IDS=['brut','revenu2','enfants','mutuelle'].concat(DEP);
-const HIDE={single_home:['enfants','loyer','factures','ecole','poche'],single_rent:['enfants','ecole','poche'],married_no:['enfants','ecole','poche'],married_kids:[],family:['enfants','ecole','poche']};
+const HIDE={single_home:['enfants','loyer','factures','ecole','poche'],single_rent:['enfants','ecole','poche'],married_no:['enfants','ecole','poche'],married_kids:[],family:['enfants','ecole','poche'],student_work:['enfants','poche']};
+const STUDENT={
+ar:['كنقرا وخدام في نفس الوقت','الصالير ديال الخدمة اللي خدام فيها ونتا كتقرا','مصاريف القراية: التسجيل، الكتوبا، الدروس...'],
+fr:['J\'étudie et je travaille','Salaire du travail pendant tes études','Frais d\'études : inscription, livres, cours...'],
+en:['I study and work at the same time','Salary from your job while studying','Study costs: fees, books, courses...'],
+pt:['Estudo e trabalho ao mesmo tempo','Salário do trabalho enquanto estudas','Custos de estudo: inscrição, livros, cursos...'],
+es:['Estudio y trabajo al mismo tiempo','Salario del trabajo mientras estudias','Gastos de estudio: matrícula, libros, cursos...'],
+sw:['Ninasoma na kufanya kazi','Mshahara wa kazi unaposoma','Gharama za masomo: ada, vitabu, kozi...'],
+zgh:['ⵇⵇⵔⵖ ⴷ ⵅⴷⴷⵎⵖ ⴳ ⵢⴰⵏ ⵓⵡⵏⵣ','ⴰⵎⵓⵔ ⵏ ⵜⵅⴷⵎⵜ ⵎⵍⵍⵉ ⵜⵇⵇⵔⴷ','ⵉⵙⵔⴰⴼⵏ ⵏ ⵜⵖⵓⵔⵉ: ⴰⵙⵊⵊⵍ, ⵉⴷⵍⵉⵙⵏ...']};
 const PROF={
 ar:['شنو هي الحالة ديالك؟','أعزب وساكن مع الوالدين','أعزب وكاري بوحدي','متزوج بلا وليدات','متزوج وعندي وليدات','أنا اللي هاز العائلة','في العام غادي يجمع ليك'],
 fr:['Quelle est ta situation ?','Célibataire chez les parents','Célibataire, je loue seul','Marié sans enfants','Marié avec enfants','Je soutiens la famille','En un an, tu auras'],
@@ -221,10 +229,19 @@ pt:{dir:'ltr',title:'Salário e resto líquido',slogan:'Para onde vai o teu sal�
 es:{dir:'ltr',title:'Salario y resto neto',slogan:'¿A dónde va tu salario? Ahora lo sabrás',country:'País',brut:'Salario que recibes cada mes',opt:'Déjelo vacío si no tiene',enfants:'Hijos',mutuelle:'Seguro mensual',dep:'Gastos del mes',loyer:'Alquiler',factures:'Agua, luz, internet',nourriture:'Compra y comida',transport:'Transporte y gasolina',sante:'Tratamiento y medicinas',sport:'Deporte y ocio',aide:'Ayuda a la familia',ecole:'Escuela de los hijos',poche:'Dinero de bolsillo',credits:'Préstamos',epargne:'Ahorro',autresdep:'Otros gastos',calc:'🧮 Calcular',share:'Enviar por WhatsApp',ex:'Ej: ',totaldep:'Total de gastos',pct:'Parte de tu ingreso que gastaste',reste:'Te quedará',warn:'Gastos superiores al ingreso, te faltará',msg:'Calculé mis gastos y lo que me queda. Pruébalo también:'},
 sw:{dir:'ltr',title:'Mshahara na Kilichobaki',slogan:'Mshahara wako unaenda wapi? Sasa utajua',country:'Nchi',brut:'Mshahara unaopokea kila mwezi',opt:'Acha wazi kama huna',enfants:'Watoto',mutuelle:'Bima ya mwezi',dep:'Gharama za mwezi',loyer:'Kodi ya nyumba',factures:'Maji, umeme, intaneti',nourriture:'Chakula',transport:'Usafiri na mafuta',sante:'Matibabu na dawa',sport:'Michezo na burudani',aide:'Msaada kwa familia',ecole:'Shule ya watoto',poche:'Pesa za watoto',credits:'Mikopo',epargne:'Akiba',autresdep:'Gharama nyingine',calc:'🧮 Kokotoa',share:'Tuma WhatsApp',ex:'Mfano: ',totaldep:'Jumla ya gharama',pct:'Sehemu ya kipato uliyotumia',reste:'Kilichobaki kwako',warn:'Gharama zinazidi kipato, utapungukiwa',msg:'Nimekokotoa gharama zangu na kilichobaki. Jaribu pia:'},
 zgh:{dir:'ltr',title:'ⴰⵎⵓⵔ ⴷ ⵓⵢⵍⵍⵉ ⵔⴰⴷ ⵉⵇⵇⵉⵎⵏ',slogan:'ⵎⴰⵏⵉⴽ ⵉⵜⵜⴷⴷⵓ ⵓⵎⵓⵔ ⵏⵏⴽ? ⴷⴰⴱⴰ ⵔⴰⴷ ⵜⵙⵙⵏⴷ',country:'ⵜⴰⵎⴰⵣⵉⵔⵜ',brut:'ⴰⵎⵓⵔ ⵍⵍⵉ ⴽⵜⵛⴷⴷⵓ ⴽⵓ ⴰⵢⵢⵓⵔ',opt:'ⵊⵊ ⵜⵏ ⵉⵍⵎⴰⵏ',enfants:'ⵉⵔⴰⵡⵏ',mutuelle:'ⴰⵙⵓⵔⴰⵏⵙ ⵏ ⵓⵢⵢⵓⵔ',dep:'ⵉⵙⵔⴰⴼⵏ ⵏ ⵓⵢⵢⵓⵔ',loyer:'ⴰⴽⵔⴰⵢ',factures:'ⴰⵎⴰⵏ, ⵜⴰⴼⴰⵡⵜ, ⴰⵏⵜⵉⵔⵏⵉⵜ',nourriture:'ⵜⴰⵇⴷⵢⴰ ⴷ ⵓⵛⵛⵉ',transport:'ⴰⵎⵓⴷⴷⵓ ⴷ ⵓⴱⵏⵣⵉⵏ',sante:'ⴰⵙⵊⵊⵉ ⴷ ⵉⵙⴰⴼⴰⵔⵏ',sport:'ⴰⵔⵢⴰⴹⴰ ⴷ ⵓⵜⵔⴼⵉⵀ',aide:'ⵜⴰⵡⵙⵙⴰ ⵏ ⵜⵡⵊⴰ',ecole:'ⵜⵉⵏⵎⵍ ⵏ ⵉⵔⴰⵡⵏ',poche:'ⵍⵎⵚⵔⵓⴼ ⵏ ⵉⵔⴰⵡⵏ',credits:'ⵉⵔⴹⴰⵍⵏ',epargne:'ⴰⵙⵏⵊⵎ',autresdep:'ⵉⵙⵔⴰⴼⵏ ⵢⴰⴹⵏⵉⵏ',calc:'🧮 ⵙⵉⴹⵏ',share:'ⵙⵙⵉⴼⴹ ⴳ ⵡⴰⵜⵙⴰⴱ',ex:'ⴰⵎⴷⵢⴰ: ',totaldep:'ⴰⵎⵓⵏ ⵏ ⵉⵙⵔⴰⴼⵏ',pct:'ⵜⴰⵏⵉⵙⴱⴰ ⵍⵍⵉ ⵜⵚⵔⴼⴷ',reste:'ⴰⵢⵍⵍⵉ ⵔⴰⴷ ⴰⴽ ⵉⵇⵇⵉⵎⵏ',warn:'ⵉⵙⵔⴰⴼⵏ ⵓⴳⴳⴰⵔ ⵏ ⵓⴷⵅⵍ, ⵔⴰⴷ ⴰⴽ ⵉⵏⵇⵇⵚ',msg:'ⵙⵉⴹⵏⵖ ⵉⵙⵔⴰⴼⵏ ⵉⵏⵓ. ⴰⵔⵎ ⴽⵢⵢⵉ ⴰⵡⴷ:'}};
+const PREMIUM={
+ar:['👑 النسخة الكاملة','رسم بياني للشهور، أهداف بلا حدود، محاكاة زيادة الصالير، خطة تسديد الكريدي، تقسيم 50/30/20، واش تقدر تشريها، المصاريف الموسمية، حساب الزكاة، القفل السري، الملخص السنوي، تقرير PDF، ونسخة احتياطية.','80 درهم','تخفيض -50%','💬 خلص في واتساب بـ39,99 درهم','خلص بـ Cash Plus ولا Wafacash ولا اللي بغيتي: 39,99 درهم + رسوم الإرسال','🏦 خلص بالبنك بـ50 درهم','تحويل بنكي: 50 درهم، صيفط لينا في واتساب ونعطيوك الـ RIB','عندك كود التفعيل؟ دخلو هنا','🔓 فعل النسخة الكاملة','الكود غلط، تأكد منو وعاود.'],
+fr:['👑 Version complète','Graphique des mois, objectifs illimités, simulation d\'augmentation, plan de remboursement, règle 50/30/20, peux-tu l\'acheter, dépenses saisonnières, zakat, code secret, résumé annuel, rapport PDF et sauvegarde.','80 MAD','Promo -50%','💬 Payer sur WhatsApp : 39,99 MAD','Cash Plus, Wafacash ou autre : 39,99 MAD + frais d\'envoi','🏦 Payer par banque : 50 MAD','Virement : 50 MAD, écris-nous sur WhatsApp pour le RIB','Tu as un code d\'activation ?','🔓 Activer la version complète','Code incorrect, vérifie et réessaie.'],
+en:['👑 Full version','Monthly chart, unlimited goals, salary raise simulation, debt payoff plan, 50/30/20 split, can you afford it, seasonal expenses, zakat, secret PIN, yearly summary, PDF report and backup.','80 MAD','-50% off','💬 Pay on WhatsApp: 39.99 MAD','Cash Plus, Wafacash or your choice: 39.99 MAD + sending fees','🏦 Pay by bank: 50 MAD','Bank transfer: 50 MAD, message us on WhatsApp for the RIB','Have an activation code? Enter it here','🔓 Activate full version','Wrong code, check it and try again.'],
+pt:['👑 Versão completa','Gráfico dos meses, objetivos ilimitados, simulação de aumento, plano de dívidas, regra 50/30/20, consegues comprar, despesas sazonais, zakat, código secreto, resumo anual, relatório PDF e cópia de segurança.','80 MAD','Promoção -50%','💬 Pagar no WhatsApp: 39,99 MAD','Cash Plus, Wafacash ou outro: 39,99 MAD + taxas de envio','🏦 Pagar pelo banco: 50 MAD','Transferência: 50 MAD, fala connosco no WhatsApp para o RIB','Tens um código de ativação?','🔓 Ativar versão completa','Código errado, verifica e tenta outra vez.'],
+es:['👑 Versión completa','Gráfico de meses, objetivos ilimitados, simulación de subida de salario, plan de deudas, regla 50/30/20, ¿puedes comprarlo?, gastos de temporada, zakat, código secreto, resumen anual, informe PDF y copia de seguridad.','80 MAD','Descuento -50%','💬 Pagar por WhatsApp: 39,99 MAD','Cash Plus, Wafacash o lo que quieras: 39,99 MAD + gastos de envío','🏦 Pagar por banco: 50 MAD','Transferencia: 50 MAD, escríbenos por WhatsApp para el RIB','¿Tienes un código de activación?','🔓 Activar versión completa','Código incorrecto, revísalo e inténtalo otra vez.'],
+sw:['👑 Toleo kamili','Grafu ya miezi, malengo yasiyo na kikomo, uigaji wa nyongeza ya mshahara, mpango wa madeni, mgawanyo 50/30/20, unaweza kununua, gharama za msimu, zakat, nenosiri, muhtasari wa mwaka, ripoti PDF na nakala.','80 MAD','Punguzo -50%','💬 Lipa WhatsApp: 39.99 MAD','Cash Plus, Wafacash au unavyotaka: 39.99 MAD + ada za kutuma','🏦 Lipa kwa benki: 50 MAD','Uhamisho wa benki: 50 MAD, tuandikie WhatsApp kwa RIB','Una msimbo wa kuwezesha?','🔓 Washa toleo kamili','Msimbo si sahihi, hakiki na ujaribu tena.'],
+zgh:['👑 ⵜⴰⵏⵙⵙⵅⵜ ⵜⴰⴽⵎⵍⵜ','ⴰⵔⵙⵎ ⵏ ⵉⵢⵢⵓⵔⵏ, ⵉⵀⴷⴰⴼⵏ ⵡⴰⵔ ⴰⵎⵓⵔ, ⴰⵙⵉⵎⵢⵓⵍⴰⵙⵢⵓⵏ ⵏ ⵜⵣⵣⵉⵜ, ⵜⴰⵖⴰⵔⴰⵙⵜ ⵏ ⵓⵔⴹⴰⵍ, 50/30/20, ⵎⴰⵏⵉⴽ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵖⴷ, ⵉⵙⵔⴰⴼⵏ ⵏ ⵓⵎⵓⵙⵎ, ⴰⵣⴰⴽⴰⵜ, ⴰⵔⵎⵣ ⴰⵎⵙⵔⵉ, ⴰⵎⵍⵅⵚ ⵏ ⵓⵙⴳⴳⵯⴰⵙ, PDF ⴷ ⵜⵏⵙⵙⵅⵜ.','80 MAD','-50%','💬 ⵅⵍⵍⵚ ⴳ WhatsApp: 39,99 MAD','Cash Plus, Wafacash ⵏⵖ ⴰⵢⵍⵍⵉ ⵜⵔⵉⴷ: 39,99 MAD + ⵔⵓⵙⵓⵎ','🏦 ⵅⵍⵍⵚ ⵙ ⵍⴱⴰⵏⴽ: 50 MAD','ⴰⵜⵃⵡⵉⵍ ⴰⴱⴰⵏⴽⵉ: 50 MAD, ⴰⵔⴰ ⴰⵖ ⴳ WhatsApp ⵉ RIB','ⵍⵍⴰ ⴷⴰⵔⴽ ⴽⵓⴷ ⵏ ⵓⵙⵙⵉⴷⴷ?','🔓 ⵙⵙⵉⴷⴷ ⵜⴰⵏⵙⵙⵅⵜ ⵜⴰⴽⵎⵍⵜ','ⴰⴽⵓⴷ ⵉⵅⵙⵔ, ⵄⴰⵡⴷ.']};
+function setPremium(){let p=PREMIUM[L];['protitle','prodesc','oldprice','discount','buywa','paynote','buybank','banknote','codelabel','unlock'].forEach((k,i)=>document.getElementById('t_'+k).textContent=p[i]);}
 function buildCountries(){let s=document.getElementById('country');COUNTRIES.forEach((c,i)=>{let o=document.createElement('option');o.value=i;o.textContent=c[1]+' ('+c[2]+')';s.appendChild(o);});}
 function setCountry(){let c=COUNTRIES[document.getElementById('country').value];CUR=c[2];setLang(c[3]);}
 function updateAutre(){let p=document.getElementById('profile').value||'married_kids';let married=p=='married_no'||p=='married_kids';document.getElementById('t_autre').textContent=(married?AUTRE[L].married:AUTRE[L].single)+' ('+CUR+')';}
-function applyProfile(){let p=document.getElementById('profile').value||'married_kids';let hide=HIDE[p]||[];['enfants','mutuelle'].concat(DEP).forEach(id=>{let w=document.getElementById('w_'+id);if(w)w.style.display=hide.includes(id)?'none':'block';});updateAutre();save();if(document.getElementById('r').innerHTML)calc();}
+function applyProfile(){let p=document.getElementById('profile').value||'married_kids';let hide=HIDE[p]||[];['enfants','mutuelle'].concat(DEP).forEach(id=>{let w=document.getElementById('w_'+id);if(w)w.style.display=hide.includes(id)?'none':'block';});updateAutre();if(p=='student_work'){document.getElementById('t_brut').textContent=STUDENT[L][1]+' ('+CUR+')';document.getElementById('t_ecole').textContent=STUDENT[L][2]+' ('+CUR+')';}else{document.getElementById('t_brut').textContent=T[L].brut+' ('+CUR+')';document.getElementById('t_ecole').textContent=T[L].ecole+' ('+CUR+')';}save();if(document.getElementById('r').innerHTML)calc();}
 function setLang(l){
 L=l;let t=T[l],n=NEW[l];
 document.documentElement.lang=l;document.documentElement.dir=t.dir;document.title=t.title;
@@ -238,11 +255,12 @@ let gs=document.getElementById('goalname'),gcur=gs.selectedIndex;gs.innerHTML=''
 let pr=PROF[l],sel=document.getElementById('profile'),cur=sel.value;
 document.getElementById('t_profile').textContent=pr[0];sel.innerHTML='';
 ['single_home','single_rent','married_no','married_kids','family'].forEach((v,i)=>{let o=document.createElement('option');o.value=v;o.textContent=pr[i+1];sel.appendChild(o);});
+let so=document.createElement('option');so.value='student_work';so.textContent=STUDENT[L][0];sel.appendChild(so);
 sel.value=cur||'married_kids';
 brut.placeholder=t.ex+'8000';revenu2.placeholder=t.ex+'1000';enfants.placeholder=t.ex+'2';mutuelle.placeholder=t.ex+'150';
 loyer.placeholder=t.ex+'2000';factures.placeholder=t.ex+'400';nourriture.placeholder=t.ex+'1500';transport.placeholder=t.ex+'500';sante.placeholder=t.ex+'300';sport.placeholder=t.ex+'250';aide.placeholder=t.ex+'1000';ecole.placeholder=t.ex+'800';poche.placeholder=t.ex+'300';credits.placeholder=t.ex+'1000';epargne.placeholder=t.ex+'500';autresdep.placeholder=t.ex+'300';
 goalamount.placeholder=t.ex+'30000';goalmonths.placeholder=t.ex+'12';
-applyProfile();renderHistory();
+applyProfile();renderHistory();setPremium();
 }
 function save(){let o={country:document.getElementById('country').value,profile:document.getElementById('profile').value};IDS.forEach(id=>o[id]=document.getElementById(id).value);try{localStorage.setItem('hisabat3',JSON.stringify(o));}catch(e){}}
 function load(){try{let o=JSON.parse(localStorage.getItem('hisabat3'));if(!o)return;IDS.forEach(id=>{if(o[id])document.getElementById(id).value=o[id];});if(o.country)document.getElementById('country').value=o.country;if(o.profile)document.getElementById('profile').dataset.saved=o.profile;}catch(e){}}
@@ -294,11 +312,11 @@ saveHistory(total,dep,reste);
 }
 function calcGoal(){let n=NEW[L];let a=num('goalamount'),m=num('goalmonths');let box=document.getElementById('goalr');if(!a||!m){box.textContent=n.goalerr;return;}box.innerHTML=n.goalres+' <b class="num">'+a.toFixed(2)+' '+CUR+'</b> '+n.goalfor+' <b>'+document.getElementById('goalname').value+'</b> '+n.goalin+' '+m+' '+n.goalmonth+' <b class="num">'+(a/m).toFixed(2)+' '+CUR+'</b> '+n.goalper+'.';}
 function shareWA(){if(!last)return;let t=T[L];let txt=t.msg+'\n'+t.totaldep+' : '+last.dep.toFixed(2)+' '+CUR+'\n'+t.reste+' : '+last.reste.toFixed(2)+' '+CUR+'\nhttps://hisabat-salirek.github.io/hisabat-salirek/';window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
-function buyWA(){window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('سلام، بغيت النسخة الكاملة بـ40 درهم، غادي نخلص بـ Cash Plus'),'_blank');}
+function buyWA(){window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('سلام، بغيت النسخة الكاملة بـ39,99 درهم، بغيت نخلص بـ Cash Plus ولا Wafacash ولا اللي عندك'),'_blank');}
 function buyBank(){window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('سلام، بغيت النسخة الكاملة بـ50 درهم، بغيت نخلص بالتحويل البنكي، صيفط ليا الـ RIB'),'_blank');}
 function isPro(){try{return localStorage.getItem('hisabatPro')=='1';}catch(e){return false;}}
 function showPro(){document.getElementById('proLock').style.display=isPro()?'none':'block';document.getElementById('proArea').style.display=isPro()?'block':'none';if(isPro()){drawChart();renderGoals();}}
-function unlock(){let c=document.getElementById('procode').value.trim().toUpperCase();if(c==PRO_CODE){try{localStorage.setItem('hisabatPro','1');}catch(e){}showPro();}else{document.getElementById('pror').textContent='الكود غلط، تأكد منو وعاود.';}}
+function unlock(){let c=document.getElementById('procode').value.trim().toUpperCase();if(c==PRO_CODE){try{localStorage.setItem('hisabatPro','1');}catch(e){}showPro();}else{document.getElementById('pror').textContent=PREMIUM[L][10];}}
 function drawChart(){
 let cv=document.getElementById('chart');if(!cv||!isPro())return;
 let ctx=cv.getContext('2d');ctx.clearRect(0,0,400,180);
